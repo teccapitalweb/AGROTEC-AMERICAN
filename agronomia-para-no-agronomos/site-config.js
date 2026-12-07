@@ -10,6 +10,7 @@ window.AGROTEC_COURSE_CONFIG = Object.freeze({
   },
   pricing: {
     currency: "MXN",
+    apiUrl: "https://tec-capital-cursos.teccapitalweb.workers.dev/precios/agronomia",
     currentAmountMinor: 55000,
     referenceAmountMinor: 105000,
     referenceValidated: true,
