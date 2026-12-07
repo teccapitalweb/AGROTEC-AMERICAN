@@ -8,28 +8,52 @@
   }
   window.clearTimeout(window.__agrotecRevealFallback);
 
-  const money = new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency: config.pricing.currency,
-    maximumFractionDigits: 0,
-  });
+  const currencyOptions = { style: "currency", currency: config.pricing.currency };
+  const money = new Intl.NumberFormat("es-MX", { ...currencyOptions, maximumFractionDigits: 0 });
+  const moneyWithCents = new Intl.NumberFormat("es-MX", { ...currencyOptions, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formatMinor = (amount) => (amount % 100 ? moneyWithCents : money).format(amount / 100);
 
-  const currentPrice = money.format(config.pricing.currentAmountMinor / 100);
-  const referencePrice = money.format(config.pricing.referenceAmountMinor / 100);
+  function paintPrices({ currentAmountMinor, referenceAmountMinor, referenceValidated }) {
+    const current = formatMinor(currentAmountMinor);
+    const raw = (currentAmountMinor / 100).toFixed(currentAmountMinor % 100 ? 2 : 0);
+    const showReference = referenceValidated && referenceAmountMinor > currentAmountMinor;
+    document.querySelectorAll("[data-current-price]").forEach((node) => {
+      node.textContent = current;
+      node.classList.toggle("price-value--wide", current.length > 6);
+    });
+    document.querySelectorAll("[data-current-price-raw]").forEach((node) => {
+      node.textContent = raw;
+      node.classList.toggle("price-value--wide", raw.length > 4);
+    });
+    document.querySelectorAll("[data-reference-price]").forEach((node) => {
+      const wrapper = node.closest(".price-reference, .price-card__reference");
+      if (wrapper) wrapper.hidden = !showReference;
+      node.hidden = !showReference;
+      if (showReference) node.textContent = formatMinor(referenceAmountMinor);
+    });
+  }
 
-  document.querySelectorAll("[data-current-price]").forEach((node) => {
-    node.textContent = currentPrice;
-  });
-  document.querySelectorAll("[data-current-price-raw]").forEach((node) => {
-    node.textContent = String(config.pricing.currentAmountMinor / 100);
-  });
-  document.querySelectorAll("[data-reference-price]").forEach((node) => {
-    if (config.pricing.referenceValidated) {
-      node.textContent = referencePrice;
-    } else {
-      node.closest(".price-reference, .price-card__reference")?.remove();
+  async function refreshPrices() {
+    if (!config.pricing.apiUrl) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 3500);
+    try {
+      const response = await fetch(config.pricing.apiUrl, { cache: "no-store", credentials: "omit", signal: controller.signal });
+      if (!response.ok) return;
+      const { prices } = await response.json();
+      const validAmount = (amount) => Number.isSafeInteger(amount) && amount > 0 && amount <= 99_999_900;
+      if (prices?.currency !== config.pricing.currency || !validAmount(prices.currentCents) ||
+          !validAmount(prices.regularCents) || prices.regularCents < prices.currentCents) return;
+      paintPrices({ currentAmountMinor: prices.currentCents, referenceAmountMinor: prices.regularCents, referenceValidated: true });
+    } catch {
+      // Los precios incluidos en la página también funcionan sin conexión.
+    } finally {
+      window.clearTimeout(timeout);
     }
-  });
+  }
+
+  paintPrices(config.pricing);
+  refreshPrices();
   document.querySelectorAll("[data-modality]").forEach((node) => {
     node.textContent = config.course.modality;
   });

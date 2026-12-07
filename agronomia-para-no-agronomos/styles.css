@@ -432,6 +432,9 @@ h2 {
   font-size: 14px;
 }
 
+.price-reference[hidden],
+.price-card__reference[hidden] { display: none; }
+
 .price-now {
   display: flex;
   align-items: baseline;
@@ -450,6 +453,9 @@ h2 {
   line-height: 0.8;
   letter-spacing: -0.05em;
 }
+
+.hero__offer:has(.price-value--wide) { flex-wrap: wrap; row-gap: 12px; }
+.price-now strong.price-value--wide { font-size: clamp(29px, 4vw, 47px); }
 
 .price-now span {
   font-size: 12px;
@@ -1544,6 +1550,8 @@ h2 em {
   line-height: 0.86;
   letter-spacing: -0.08em;
 }
+
+.price-card__amount strong.price-value--wide { font-size: clamp(41px, 6vw, 72px); }
 
 .price-card__amount span {
   align-self: flex-end;
