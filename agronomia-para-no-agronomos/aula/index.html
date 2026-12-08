@@ -7,8 +7,8 @@
   <meta name="robots" content="noindex">
   <title>Aula · Agronomía para no agrónomos | Agrotec América</title>
   <link rel="icon" href="../assets/logo-agrotec.webp">
-  <link rel="stylesheet" href="./aula.css?v=1">
-  <script type="module" src="./aula.js?v=1"></script>
+  <link rel="stylesheet" href="./aula.css?v=cuenta-1">
+  <script type="module" src="./aula.js?v=cuenta-1"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -108,10 +108,33 @@
       </section>
       <section class="vista" id="cuenta" data-vista aria-labelledby="titulo-cuenta">
         <header class="seccion"><h1 id="titulo-cuenta" tabindex="-1">Mi cuenta</h1></header>
-        <div class="aviso">
-          <h2>Acceso de alumnos en preparación</h2>
-          <p>Por ahora puedes explorar el temario. La inscripción y el inicio de sesión estarán disponibles cuando se habilite el acceso de alumnos.</p>
-          <a class="accion" href="../">Página del curso <span aria-hidden="true">↗</span></a>
+        <div class="cuenta aviso" data-cuenta>
+          <p>Usa el mismo correo que ingresaste al pagar en Stripe. Puedes consultar tu inscripción aquí. Las grabaciones y los materiales se publicarán más adelante.</p>
+          <p class="cuenta__mensaje" data-cuenta-mensaje role="status" aria-live="polite">Cargando el acceso de alumnos…</p>
+          <div data-cuenta-entrada hidden>
+            <button class="accion accion--principal" type="button" data-entrar-google>Continuar con Google</button>
+            <details class="cuenta__opciones">
+              <summary>Usar correo y contraseña</summary>
+              <form class="cuenta__formulario" data-cuenta-form>
+                <label>Correo<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+                <label>Contraseña<input type="password" name="password" autocomplete="current-password" minlength="6" required></label>
+                <div class="cuenta__acciones">
+                  <button class="accion accion--principal" type="submit">Iniciar sesión</button>
+                  <button class="accion" type="submit" value="crear">Crear cuenta</button>
+                </div>
+                <button class="cuenta__enlace" type="button" data-recuperar>Olvidé mi contraseña</button>
+              </form>
+            </details>
+          </div>
+          <div data-cuenta-sesion hidden>
+            <p class="cuenta__correo">Sesión de <strong data-cuenta-correo></strong></p>
+            <div class="cuenta__acciones">
+              <button class="accion accion--principal" type="button" data-cuenta-revisar>Volver a consultar</button>
+              <button class="accion" type="button" data-cuenta-verificar hidden>Enviar verificación</button>
+              <button class="accion" type="button" data-cuenta-salir>Cerrar sesión</button>
+            </div>
+          </div>
+          <button class="accion" type="button" data-cuenta-reintentar hidden>Volver a cargar</button>
         </div>
       </section>
     </main>
