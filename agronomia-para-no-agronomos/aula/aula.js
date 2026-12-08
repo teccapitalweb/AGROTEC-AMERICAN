@@ -313,9 +313,9 @@ function mostrar(enfocar = false) {
   curso.hidden = !enCurso;
   for (const vista of vistas) vista.hidden = vista.id !== vistaActiva;
 
-  const seleccion = vistaActiva === 'certificado' ? 'clases' : vistaActiva;
+  const seleccion = enCurso ? 'clases' : vistaActiva;
   for (const elemento of menu.querySelectorAll('[data-seccion]')) {
-    if (elemento.dataset.seccion === seleccion) elemento.setAttribute('aria-current', vistaActiva === 'certificado' ? 'location' : 'page');
+    if (elemento.dataset.seccion === seleccion) elemento.setAttribute('aria-current', enCurso && vistaActiva !== 'clases' ? 'location' : 'page');
     else elemento.removeAttribute('aria-current');
   }
   for (const enlace of curso.querySelectorAll('[data-subnav]')) {

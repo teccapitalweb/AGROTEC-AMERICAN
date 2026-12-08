@@ -7,9 +7,9 @@
   <meta name="robots" content="noindex">
   <title>Aula · Agronomía para no agrónomos | Agrotec América</title>
   <link rel="icon" href="../assets/logo-agrotec.webp">
-  <link rel="stylesheet" href="./aula.css?v=contenido-1">
+  <link rel="stylesheet" href="./aula.css?v=contenido-2">
   <link rel="stylesheet" href="./pago.css?v=1">
-  <script type="module" src="./aula.js?v=contenido-2"></script>
+  <script type="module" src="./aula.js?v=contenido-3"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -30,13 +30,13 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 1 0-4h13M8 7h7m-7 4h5"/></svg>
         <span>Curso</span>
       </a>
-      <a href="#materiales" data-seccion="materiales">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5zM14 4v5h5M8 13h8m-8 4h6"/></svg>
-        <span>Materiales</span>
-      </a>
-      <a href="../herramienta/">
+      <a href="#herramienta" data-seccion="herramienta">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M5 16l5-5 4 3 5-8M15 6h4v4"/></svg>
         <span>Herramienta</span>
+      </a>
+      <a href="#asistente" data-seccion="asistente">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v11H9l-4 3zM9 9h6m-6 3h4"/></svg>
+        <span>Asistente</span>
       </a>
       <a href="#cuenta" data-seccion="cuenta">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
@@ -129,6 +129,49 @@
             </details>
           </div>
         </section>
+      </section>
+      <section class="vista" id="herramienta" data-vista aria-labelledby="titulo-herramienta" hidden>
+        <header class="seccion">
+          <h1 id="titulo-herramienta" tabindex="-1">Herramienta</h1>
+          <p>Aplica lo que aprendiste en el módulo de planeación agrícola.</p>
+        </header>
+        <article class="aviso panel-herramienta">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M5 16l5-5 4 3 5-8M15 6h4v4"/></svg>
+          <div>
+            <h2>Planeador de cultivo</h2>
+            <p>Calcula cuántas plantas caben en tu lote y estima el costo del ciclo antes de sembrar.</p>
+            <a class="accion accion--principal" href="../herramienta/">Abrir planeador <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </section>
+      <section class="vista" id="asistente" data-vista aria-labelledby="titulo-asistente" hidden>
+        <header class="seccion">
+          <h1 id="titulo-asistente" tabindex="-1">Asistente</h1>
+          <p>Encuentra ayuda para entrar al curso y usar el aula.</p>
+        </header>
+        <div class="modulos ayuda">
+          <details>
+            <summary><strong>¿Dónde consulto mi inscripción?</strong></summary>
+            <p>Entra con el mismo correo que usaste en Stripe. Si acabas de pagar, puedes volver a consultar el estado desde tu cuenta.</p>
+            <a href="#cuenta">Ir a Mi cuenta</a>
+          </details>
+          <details>
+            <summary><strong>¿Dónde veo las clases y los materiales?</strong></summary>
+            <p>Reproduce las clases disponibles y consulta el temario en Curso. En Materiales puedes abrir los PDFs y descargar los archivos disponibles.</p>
+            <div class="ayuda__enlaces"><a href="#clases">Ir a Clases</a><a href="#materiales">Ir a Materiales</a></div>
+          </details>
+          <details>
+            <summary><strong>¿Cómo uso el planeador?</strong></summary>
+            <p>Ingresa el largo y el ancho útiles de tu lote, las distancias de siembra y tus costos. Prueba el ejemplo del planeador si quieres conocer el cálculo.</p>
+            <a href="#herramienta">Ir a Herramienta</a>
+          </details>
+          <details>
+            <summary><strong>¿Cómo se acredita el curso?</strong></summary>
+            <p>Consulta en el apartado Certificado cómo funciona el reconocimiento digital IPCIL y revisa la muestra.</p>
+            <a href="#certificado">Ir a Certificado</a>
+          </details>
+        </div>
+        <a class="accion" href="../#faq-title">Consultar preguntas frecuentes</a>
       </section>
       <section class="vista" id="cuenta" data-vista aria-labelledby="titulo-cuenta">
         <header class="seccion"><h1 id="titulo-cuenta" tabindex="-1">Mi cuenta</h1></header>
