@@ -38,7 +38,7 @@
       const data = JSON.parse(sessionStorage.getItem(storageKey));
       const url = paymentUrl(data?.url);
       return url && Number.isFinite(data?.deadline) && data.deadline > Date.now()
-        ? { url, deadline: data.deadline, resume: data.resume === true } : null;
+        ? { url, deadline: data.deadline, attemptId: data.attemptId, resume: data.resume === true } : null;
     } catch {
       return null;
     }
@@ -95,7 +95,7 @@
       });
       const result = await response.json().catch(() => null);
       if (response.ok && result) return result;
-      const description = result?.message ?? result?.error?.message ?? result?.error;
+      const description = result?.mensaje ?? result?.message ?? result?.error?.message ?? result?.error;
       const error = new Error(typeof description === "string" ? description : "");
       error.status = response.status;
       error.code = result?.code ?? result?.error?.code;
@@ -174,10 +174,11 @@
 
     const started = performance.now();
     try {
+      const attemptId = checkoutAttempt();
       const result = await request("checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ attemptId: checkoutAttempt() }),
+        body: JSON.stringify({ attemptId }),
       });
       const url = paymentUrl(result.url);
       const lifetime = Date.parse(result.expiresAt) - Date.parse(result.serverTime);
@@ -186,7 +187,7 @@
         throw new Error("Respuesta de pago inválida.");
       }
 
-      session = { url, deadline: Date.now() + remaining };
+      session = { url, deadline: Date.now() + remaining, attemptId };
       monotonicEnd = performance.now() + remaining;
       remember(dialog.open);
       finishAttempt();

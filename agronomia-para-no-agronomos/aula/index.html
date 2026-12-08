@@ -7,8 +7,9 @@
   <meta name="robots" content="noindex">
   <title>Aula · Agronomía para no agrónomos | Agrotec América</title>
   <link rel="icon" href="../assets/logo-agrotec.webp">
-  <link rel="stylesheet" href="./aula.css?v=cuenta-1">
-  <script type="module" src="./aula.js?v=cuenta-1"></script>
+  <link rel="stylesheet" href="./aula.css?v=contenido-1">
+  <link rel="stylesheet" href="./pago.css?v=1">
+  <script type="module" src="./aula.js?v=contenido-1"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -29,6 +30,14 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 1 0-4h13M8 7h7m-7 4h5"/></svg>
         <span>Curso</span>
       </a>
+      <a href="#materiales" data-seccion="materiales">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5zM14 4v5h5M8 13h8m-8 4h6"/></svg>
+        <span>Materiales</span>
+      </a>
+      <a href="../herramienta/">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M5 16l5-5 4 3 5-8M15 6h4v4"/></svg>
+        <span>Herramienta</span>
+      </a>
       <a href="#cuenta" data-seccion="cuenta">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
         <span>Cuenta</span>
@@ -37,20 +46,24 @@
     <main id="contenido" tabindex="-1">
       <section class="vista" id="inicio" data-vista aria-labelledby="titulo-inicio">
         <article class="portada">
-          <img src="../assets/campo-hero.webp" width="1536" height="1024" alt="">
+          <img src="../assets/aula-portada.webp" width="1200" height="627" alt="" fetchpriority="high">
           <div class="portada__texto">
-            <span class="estado">Temario disponible</span>
+            <span class="estado">5 módulos · A tu ritmo</span>
             <h1 id="titulo-inicio" tabindex="-1">Agronomía para no agrónomos</h1>
             <p>Aprende los fundamentos del cultivo, desde el diagnóstico en campo hasta la planeación de un proyecto agrícola.</p>
             <p class="ponente">Ing. Irene del Pilar García Pérez</p>
-            <a class="accion accion--principal" href="#clases">Ver temario <span aria-hidden="true">→</span></a>
+            <a class="accion accion--principal" href="#clases">Ir al curso <span aria-hidden="true">→</span></a>
           </div>
         </article>
-        <div class="fichas" aria-label="Información del curso">
-          <a class="ficha" href="#clases"><strong>5 módulos</strong><span>Explora los temas de cada módulo.</span><span class="flecha" aria-hidden="true">→</span></a>
-          <a class="ficha" href="#materiales"><strong>Materiales</strong><span>Consulta la disponibilidad de los archivos.</span><span class="flecha" aria-hidden="true">→</span></a>
-          <a class="ficha" href="#certificado"><strong>Certificado IPCIL</strong><span>Conoce cómo se acredita el curso.</span><span class="flecha" aria-hidden="true">→</span></a>
-        </div>
+        <nav class="fichas" aria-label="Información del curso">
+          <a class="ficha" href="#clases"><strong>Clases</strong><span>Abre las grabaciones y consulta el temario.</span><span class="flecha" aria-hidden="true">→</span></a>
+          <a class="ficha" href="#materiales"><strong>Materiales</strong><span>Consulta los archivos del curso.</span><span class="flecha" aria-hidden="true">→</span></a>
+          <a class="ficha" href="#certificado"><strong>Certificado IPCIL</strong><span>Consulta cómo se acredita el curso.</span><span class="flecha" aria-hidden="true">→</span></a>
+        </nav>
+        <section class="aviso regalo" aria-labelledby="titulo-regalo">
+          <span class="regalo__icono" aria-hidden="true">✦</span>
+          <div><h2 id="titulo-regalo">Curso de regalo</h2><p>Contenido en preparación.</p></div>
+        </section>
       </section>
       <section class="vista" id="curso" aria-label="Área del curso">
         <nav class="subnav" aria-label="Contenido del curso">
@@ -59,10 +72,17 @@
           <a href="#certificado" data-subnav>Certificado</a>
         </nav>
         <section id="clases" data-vista aria-labelledby="titulo-clases">
-          <header class="seccion">
-            <h1 id="titulo-clases" tabindex="-1">Clases y temario</h1>
-            <p>Las grabaciones aparecerán aquí cuando se publiquen. Ya puedes consultar el temario de los cinco módulos.</p>
+          <header class="seccion seccion--ilustrada">
+            <img src="../assets/aula-clases.webp" width="1200" height="627" alt="" loading="lazy" decoding="async">
+            <div><h1 id="titulo-clases" tabindex="-1">Clases y temario</h1><p>Reproduce las grabaciones a tu ritmo y explora los temas del curso.</p></div>
           </header>
+          <section class="recursos" data-recursos="clases" aria-label="Grabaciones">
+            <p class="recursos__estado" data-estado role="status">Inicia sesión para abrir las grabaciones.</p>
+            <a class="accion recursos__entrar" data-entrar href="#cuenta">Entrar a mi cuenta</a>
+            <button class="accion recursos__reintentar" type="button" data-reintentar hidden>Volver a intentar</button>
+            <ul class="recursos__lista" data-lista hidden></ul>
+          </section>
+          <h2 class="aula__subtitulo">Temario de los cinco módulos</h2>
           <div class="modulos">
             <details>
               <summary><span class="numero" aria-hidden="true">01</span><strong>Las 5 claves para tener un cultivo exitoso</strong></summary>
@@ -87,12 +107,16 @@
           </div>
         </section>
         <section id="materiales" data-vista aria-labelledby="titulo-materiales">
-          <header class="seccion"><h1 id="titulo-materiales" tabindex="-1">Materiales</h1></header>
-          <div class="aviso">
-            <h2>Materiales en preparación</h2>
-            <p>Los archivos del curso estarán disponibles en esta sección cuando se publiquen.</p>
-            <a class="accion" href="#clases">Consultar el temario</a>
-          </div>
+          <header class="seccion seccion--ilustrada">
+            <img src="../assets/aula-materiales.webp" width="1200" height="627" alt="" loading="lazy" decoding="async">
+            <div><h1 id="titulo-materiales" tabindex="-1">Materiales</h1><p>Abre los PDFs dentro del aula o descarga los archivos para consultarlos después.</p></div>
+          </header>
+          <section class="recursos" data-recursos="materiales" aria-label="Archivos del curso">
+            <p class="recursos__estado" data-estado role="status">Inicia sesión para abrir los materiales.</p>
+            <a class="accion recursos__entrar" data-entrar href="#cuenta">Entrar a mi cuenta</a>
+            <button class="accion recursos__reintentar" type="button" data-reintentar hidden>Volver a intentar</button>
+            <ul class="recursos__lista" data-lista hidden></ul>
+          </section>
         </section>
         <section id="certificado" data-vista aria-labelledby="titulo-certificado">
           <header class="seccion"><h1 id="titulo-certificado" tabindex="-1">Certificado</h1></header>
@@ -109,7 +133,7 @@
       <section class="vista" id="cuenta" data-vista aria-labelledby="titulo-cuenta">
         <header class="seccion"><h1 id="titulo-cuenta" tabindex="-1">Mi cuenta</h1></header>
         <div class="cuenta aviso" data-cuenta>
-          <p>Usa el mismo correo que ingresaste al pagar en Stripe. Puedes consultar tu inscripción aquí. Las grabaciones y los materiales se publicarán más adelante.</p>
+          <p>Usa el correo con el que pagaste en Stripe. Aquí puedes consultar tu inscripción y entrar a los recursos del curso.</p>
           <p class="cuenta__mensaje" data-cuenta-mensaje role="status" aria-live="polite">Cargando el acceso de alumnos…</p>
           <div data-cuenta-entrada hidden>
             <button class="accion accion--principal" type="button" data-entrar-google>Continuar con Google</button>
@@ -139,5 +163,19 @@
       </section>
     </main>
   </div>
+  <dialog class="visor" data-visor aria-labelledby="titulo-visor">
+    <header class="visor__cabecera">
+      <h2 id="titulo-visor" data-visor-titulo>Recurso del curso</h2>
+      <button type="button" class="visor__cerrar" data-visor-cerrar aria-label="Cerrar visor">×</button>
+    </header>
+    <p class="visor__mensaje" data-visor-mensaje role="status"></p>
+    <div class="visor__lienzo" data-visor-lienzo hidden></div>
+    <div class="visor__controles" data-visor-pdf hidden>
+      <button class="accion" type="button" data-pagina="-1" aria-label="Página anterior">Anterior</button>
+      <span data-pagina-actual aria-live="polite"></span>
+      <button class="accion" type="button" data-pagina="1" aria-label="Página siguiente">Siguiente</button>
+    </div>
+    <a class="accion visor__descargar" data-visor-descargar download hidden>Descargar archivo</a>
+  </dialog>
 </body>
 </html>

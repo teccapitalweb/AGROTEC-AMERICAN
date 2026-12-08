@@ -4,7 +4,7 @@ window.AGROTEC_COURSE_CONFIG = Object.freeze({
     title: "Agronomía para no agrónomos",
     modality: "Online",
     format: "Clases grabadas",
-    durationHours: 5,
+    durationHours: 6,
     access: "Sin vencimiento",
     certificate: "Certificado digital IPCIL",
   },
@@ -25,8 +25,7 @@ window.AGROTEC_COURSE_CONFIG = Object.freeze({
     serverAuthoritative: true,
   },
   checkout: {
-    enabled: false,
-    phase: "preview",
+    enabled: true,
     apiBase: "https://api.agrotecamerican.com/agronomia",
   },
   instructor: {

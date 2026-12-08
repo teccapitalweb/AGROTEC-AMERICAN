@@ -1,3 +1,5 @@
+import { cerrarAccesoTemporal } from './pago.js?v=1';
+
 const API_ACCESO = 'https://api.agrotecamerican.com/agronomia/acceso';
 const URL_CUENTA = 'https://agrotecamerican.com/agronomia-para-no-agronomos/aula/#cuenta';
 const FIREBASE_CONFIG = {
@@ -41,7 +43,7 @@ function errorCuenta(error) {
   }
 }
 
-export async function prepararCuenta(panel) {
+export async function prepararCuenta(panel, onUsuario = () => {}) {
   const mensaje = panel.querySelector('[data-cuenta-mensaje]');
   const entrada = panel.querySelector('[data-cuenta-entrada]');
   const sesion = panel.querySelector('[data-cuenta-sesion]');
@@ -72,6 +74,7 @@ export async function prepararCuenta(panel) {
     consulta = control;
 
     if (!usuario) {
+      onUsuario(null);
       correo.textContent = '';
       sesion.hidden = true;
       entrada.hidden = false;
@@ -89,6 +92,7 @@ export async function prepararCuenta(panel) {
       if (actualizar) await usuario.reload();
       if (control.signal.aborted) return;
       if (!usuario.emailVerified) {
+        onUsuario(null);
         verificar.hidden = false;
         indicar(mensajeVerificacion);
         return;
@@ -114,8 +118,10 @@ export async function prepararCuenta(panel) {
         const { acceso } = await respuesta.json();
         if (control.signal.aborted) return;
         if (acceso === true) {
-          indicar('Inscripción confirmada. Las grabaciones y los materiales estarán disponibles en esta aula cuando se publiquen.');
+          onUsuario(usuario);
+          indicar('Inscripción confirmada. Consulta las clases y los materiales en el aula.');
         } else if (acceso === false) {
+          onUsuario(null);
           indicar('Aún no hay una inscripción confirmada para este correo. Si acabas de pagar, vuelve a consultar en unos minutos.');
         } else {
           throw new Error('Respuesta de inscripción no válida.');
@@ -187,5 +193,8 @@ export async function prepararCuenta(panel) {
   }));
 
   panel.querySelector('[data-cuenta-revisar]').addEventListener('click', () => ejecutar(() => consultar(instancia.currentUser, true)));
-  panel.querySelector('[data-cuenta-salir]').addEventListener('click', () => ejecutar(() => auth.signOut(instancia)));
+  panel.querySelector('[data-cuenta-salir]').addEventListener('click', () => ejecutar(async () => {
+    cerrarAccesoTemporal();
+    await auth.signOut(instancia);
+  }));
 }
