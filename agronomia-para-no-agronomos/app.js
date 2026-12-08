@@ -243,7 +243,7 @@
     if (!status?.enabled) return;
     const places = status.availablePlaces;
     const flag = document.querySelector("[data-enrollment-status]");
-    if (flag) flag.textContent = places > 0 ? "Inscripciones abiertas" : "Cupo completo";
+    if (flag) flag.textContent = places > 0 ? "Preinscripción abierta" : "Cupo completo";
     const count = document.querySelector("[data-enrollment-places]");
     if (count && Number.isSafeInteger(places) && places >= 0) {
       count.textContent = places === 1 ? "1 lugar disponible" : places + " lugares disponibles";
