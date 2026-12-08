@@ -56,7 +56,15 @@ function pintarRecursos(vista, { mensaje = '', entrar = false, reintentar = fals
     boton.className = 'recursos__boton';
     boton.type = 'button';
     titulo.textContent = item.titulo;
-    detalle.textContent = tipo === 'materiales' ? String(item.formato || 'Archivo').toUpperCase() : item.duracion || '';
+    if (tipo === 'materiales') {
+      detalle.textContent = String(item.formato || 'Archivo').toUpperCase();
+    } else if (Number.isFinite(item.duracion) && item.duracion > 0) {
+      const minutos = Math.max(1, Math.round(item.duracion / 60));
+      const horas = Math.floor(minutos / 60);
+      detalle.textContent = horas ? horas + ' h ' + (minutos % 60) + ' min' : minutos + ' min';
+    } else {
+      detalle.textContent = typeof item.duracion === 'string' ? item.duracion : '';
+    }
     detalle.hidden = !detalle.textContent;
     accion.className = 'recursos__abrir';
     accion.textContent = tipo === 'clases' ? 'Reproducir' : 'Abrir';
