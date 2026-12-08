@@ -1,0 +1,118 @@
+.proof-strip {
+  padding: clamp(26px, 4vw, 48px) 0;
+  border-top: 1px solid var(--line);
+  background: var(--white);
+}
+
+.proof-strip__shell {
+  max-width: 1080px;
+  text-align: center;
+}
+
+.proof-strip h2 {
+  margin: 0;
+  color: var(--pine);
+  font-size: clamp(24px, 4vw, 40px);
+  line-height: 1.1;
+}
+
+.proof-strip__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 18px 0 0;
+  padding: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #e7f0e1;
+  list-style: none;
+}
+
+.proof-strip__stats li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-inline: 2px;
+}
+
+.proof-strip__stats li + li {
+  border-inline-start: 1px solid var(--line);
+}
+
+.proof-strip__stats strong {
+  color: var(--pine);
+  font-family: "Bricolage", "Hanken", sans-serif;
+  font-size: clamp(19px, 5vw, 42px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.proof-strip__stats span {
+  color: var(--charcoal);
+  font-size: clamp(10px, 2.8vw, 15px);
+  line-height: 1.2;
+}
+
+.proof-strip__source {
+  display: inline-block;
+  margin-top: 9px;
+  color: var(--pine);
+  font-size: 0.825rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.proof-strip__clients {
+  margin-top: clamp(22px, 4vw, 34px);
+}
+
+.proof-strip__clients h3 {
+  margin: 0 0 9px;
+  color: var(--charcoal);
+  font-size: clamp(13px, 2vw, 17px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.proof-strip__scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-color: var(--pine) #e7f0e1;
+  scrollbar-width: thin;
+}
+
+.proof-strip__scroller:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 3px;
+}
+
+.proof-strip__logos {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  margin: 0;
+  padding: 2px 2px 9px;
+  list-style: none;
+}
+
+.proof-strip__logos li {
+  display: grid;
+  place-items: center;
+  width: clamp(76px, 22vw, 118px);
+  height: clamp(48px, 10vw, 65px);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  scroll-snap-align: start;
+}
+
+.proof-strip__logos img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}

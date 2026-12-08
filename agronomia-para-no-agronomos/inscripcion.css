@@ -1,0 +1,61 @@
+.stripe-modal {
+  max-width: min(460px, calc(100% - 28px));
+  text-align: left;
+}
+
+.stripe-modal .modal__icon {
+  display: inline-grid;
+  margin-block-end: 14px;
+}
+
+.stripe-modal h2 {
+  margin-block-end: 12px;
+}
+
+.stripe-modal .button {
+  width: 100%;
+  min-height: 46px;
+}
+
+.stripe-modal .stripe-modal__aula {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 6px;
+  color: var(--pine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.stripe-modal .button[hidden],
+.stripe-modal .stripe-modal__timer[hidden] {
+  display: none;
+}
+
+.stripe-modal .button:disabled {
+  cursor: wait;
+  opacity: .68;
+}
+
+.stripe-modal .stripe-modal__timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: 0 0 14px;
+  padding: .72rem .85rem;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--pine);
+  font-size: 0.88rem;
+}
+
+.stripe-modal__timer strong {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.125rem;
+}
+
+.stripe-modal [data-stripe-message] {
+  margin: 0 0 12px;
+}

@@ -27,8 +27,7 @@ window.AGROTEC_COURSE_CONFIG = Object.freeze({
   checkout: {
     enabled: false,
     phase: "preview",
-    apiBase: null,
-    stripePriceId: null,
+    apiBase: "https://api.agrotecamerican.com/agronomia",
   },
   instructor: {
     name: "Ing. Irene del Pilar García Pérez",

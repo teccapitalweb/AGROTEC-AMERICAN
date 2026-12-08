@@ -27,6 +27,8 @@
     <link rel="preload" href="./assets/fonts/hanken-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css?v=aula-2" />
+    <link rel="stylesheet" href="./inscripcion.css?v=1" />
+    <link rel="stylesheet" href="./proof-strip.css?v=1" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -84,8 +86,8 @@
         <div class="hero__texture" aria-hidden="true"></div>
         <div class="shell hero__grid">
           <div class="hero__badges" aria-label="Disponibilidad del curso">
-            <span>15 lugares</span>
-            <span>Inscripciones en preparación</span>
+            <span data-enrollment-places>15 lugares</span>
+            <span data-enrollment-status>Inscripciones en preparación</span>
           </div>
           <figure class="hero__visual" data-video-placeholder>
             <img src="./assets/campo-hero.webp" alt="Cultivos y surcos en campo agrícola" fetchpriority="high" />
@@ -107,7 +109,7 @@
               <button class="button button--primary button--large js-buy" type="button">Inscribirme <span aria-hidden="true">↗</span></button>
               <a class="button button--text" href="./aula/">Ver aula <span aria-hidden="true">↗</span></a>
             </div>
-            <p class="checkout-state">Todavía no se realizan cargos.</p>
+            <p class="checkout-state" data-enrollment-note>Todavía no se realizan cargos.</p>
           </div>
         </div>
       </section>
@@ -120,6 +122,43 @@
           <li><strong>Sin vencimiento</strong><span>Acceso al aula</span></li>
         </ul>
       </div>
+
+      <section class="proof-strip" aria-labelledby="agrotec-cifras">
+        <div class="shell proof-strip__shell">
+          <h2 id="agrotec-cifras">AgroTec América en cifras</h2>
+          <ul class="proof-strip__stats">
+            <li><strong>+300</strong><span>Egresados</span></li>
+            <li><strong>15</strong><span>Estados</span></li>
+            <li><strong>23</strong><span>Cursos técnicos</span></li>
+            <li><strong>103</strong><span>Clases</span></li>
+          </ul>
+          <a class="proof-strip__source" href="../#comunidad">Conoce la comunidad de AgroTec</a>
+          <div class="proof-strip__clients">
+            <h3 id="logos-capacitacion">Empresas e instituciones de la red de capacitación de Sinergia Agrícola</h3>
+            <div class="proof-strip__scroller" role="region" aria-labelledby="logos-capacitacion" tabindex="0">
+              <ul class="proof-strip__logos">
+                <li><img src="./assets/empresas/034-ipa.jpg" alt="Industrial Pecuaria de Los Altos" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/1646699991825.jpg" alt="Grupo Ferrogranos México" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/1678489689930.jpg" alt="" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/933b2a5de5224d9fbe40030f55fd76b9.png" alt="Peña Tueme" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/centro-cultural-cocorit-a-c-logo-ccc.png" alt="Centro Cultural Cócorit A. C." loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/images-10-.png" alt="Mercado el 100" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/images-14-.jpg" alt="Agriproducts Fernández" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/images-15-.jpg" alt="Frutería Hnos. Castillo" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/images-16-.jpg" alt="Fractales Costa Pacífico" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/logo.png" alt="" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/logo_grosanidad.avif" alt="Agrosanidad" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/m.png" alt="Biosoluciones" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/publiccontain.webp" alt="Súper Ganadero y Agrícola" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/seicop_final-300x173.png" alt="SEICOP Hermez" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/umsnh5cdc5da738862_500h.jpg" alt="Universidad Michoacana de San Nicolás de Hidalgo" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/unnamed-1-.png" alt="Baja Plants" loading="lazy" decoding="async" /></li>
+                <li><img src="./assets/empresas/upqroo-logo.png" alt="Universidad Politécnica de Quintana Roo" loading="lazy" decoding="async" /></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section class="course-intro" aria-labelledby="course-intro-title">
         <div class="shell course-intro__layout">
@@ -329,6 +368,23 @@
       <button class="js-buy" type="button">Inscribirme <span aria-hidden="true">↗</span></button>
     </div>
 
+
+    <dialog class="modal stripe-modal" data-stripe-dialog aria-labelledby="stripe-dialog-title" aria-describedby="stripe-dialog-description">
+      <button class="modal__close" type="button" data-close-dialog aria-label="Cerrar">×</button>
+      <span class="modal__icon" aria-hidden="true">✓</span>
+      <h2 id="stripe-dialog-title">Inscripción al curso</h2>
+      <p id="stripe-dialog-description">Completa tu inscripción con un pago único seguro en Stripe.</p>
+      <div class="modal__summary"><span>Agronomía para no agrónomos</span><strong data-current-price>$550</strong><small>MXN</small></div>
+      <div class="stripe-modal__timer" data-stripe-timer hidden>
+        <span id="stripe-timer-label">Tiempo para completar este pago</span>
+        <strong data-stripe-clock role="timer" aria-labelledby="stripe-timer-label"></strong>
+      </div>
+      <p data-stripe-message role="status" hidden></p>
+      <button class="button button--primary" type="button" data-stripe-create>Preparar pago</button>
+      <a class="button button--primary" data-stripe-continue hidden>Continuar a Stripe <span aria-hidden="true">↗</span></a>
+      <a class="stripe-modal__aula" href="./aula/">Ver aula</a>
+    </dialog>
+
     <dialog class="modal purchase-modal" data-purchase-dialog aria-labelledby="purchase-title">
       <button class="modal__close" type="button" data-close-dialog aria-label="Cerrar">×</button>
       <span class="modal__icon" aria-hidden="true">✓</span>
@@ -345,7 +401,8 @@
       <p>Ejemplo visual. El documento final se emite de forma personalizada y está sujeto al mecanismo autorizado de aprobación y validación.</p>
     </dialog>
 
-    <script src="./site-config.js?v=precios-1"></script>
-    <script src="./app.js?v=aula-1" onerror="document.documentElement.classList.remove('has-js')"></script>
+    <script src="./site-config.js?v=inscripcion-1"></script>
+    <script src="./inscripcion.js?v=1"></script>
+    <script src="./app.js?v=inscripcion-1" onerror="document.documentElement.classList.remove('has-js')"></script>
   </body>
 </html>
