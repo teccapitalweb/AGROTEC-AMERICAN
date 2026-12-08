@@ -13,15 +13,17 @@ const [html, css, js, config] = await Promise.all([
 
 test("renders the confirmed course facts from central configuration", () => {
   assert.match(config, /modality:\s*"Online"/);
-  assert.match(config, /durationHours:\s*5/);
+  assert.match(config, /durationHours:\s*6/);
   assert.match(config, /currentAmountMinor:\s*55000/);
   assert.match(config, /referenceAmountMinor:\s*105000/);
   assert.match(config, /access:\s*"Sin vencimiento"/);
 });
 
-test("keeps checkout inactive in phase one", () => {
-  assert.match(config, /checkout:[\s\S]*?enabled:\s*false/);
-  assert.match(config, /phase:\s*"preview"/);
+test("checks Stripe readiness before enabling the purchase interface", async () => {
+  assert.match(config, /checkout:[\s\S]*?enabled:\s*true/);
+  const enrollment = await readFile(new URL("inscripcion.js", root), "utf8");
+  assert.match(enrollment, /request\("status"\)/);
+  assert.match(enrollment, /if \(!enabled\) return false/);
   assert.match(html, /todavía no se realizan cargos/i);
   assert.doesNotMatch(html + js + config, /js\.stripe\.com|sk_(?:live|test)_|whsec_/i);
 });

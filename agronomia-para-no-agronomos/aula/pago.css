@@ -1,0 +1,42 @@
+.aviso-pago {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin: 0 0 1rem;
+  padding: .9rem 1rem;
+  background: #fff8e8;
+  color: #4d380e;
+  border: 1px solid #e9ce98;
+  border-radius: .85rem;
+}
+.aviso-pago p { margin: 0; }
+.aviso-pago--confirmado {
+  background: #ebf4df;
+  border-color: #aed195;
+  color: #153f29;
+}
+.confeti-pago {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  overflow: clip;
+}
+.confeti-pago span {
+  position: absolute;
+  top: -18px;
+  left: var(--x);
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: caida-pago 2.4s var(--espera) cubic-bezier(.26,.46,.56,1) both;
+}
+.confeti-pago span:nth-child(3n) { width: 6px; height: 6px; border-radius: 50%; }
+@keyframes caida-pago {
+  from { transform: translate3d(-18px, 0, 0) rotate(0); opacity: .98; }
+  75% { opacity: .91; }
+  to { transform: translate3d(var(--lado), 103vh, 0) rotate(var(--giro)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .confeti-pago { display: none; } }

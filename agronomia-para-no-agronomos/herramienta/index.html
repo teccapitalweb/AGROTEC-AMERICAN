@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#064b29">
+  <meta name="description" content="Calcula cuántas plantas caben en un lote y estima sus costos de cultivo.">
+  <title>Planeador de cultivo · Agrotec América</title>
+  <link rel="icon" href="../assets/logo-agrotec.webp">
+  <link rel="stylesheet" href="./planeador.css?v=1">
+  <script src="./planeador.js?v=1" defer></script>
+</head>
+<body>
+  <a class="salto" href="#planeador">Saltar al planeador</a>
+  <header class="barra">
+    <div class="contenedor barra__contenido">
+      <a class="marca" href="../" aria-label="Página de Agronomía para no agrónomos">
+        <img src="../assets/logo-agrotec.webp" width="480" height="192" alt="">
+        <span>Agrotec América</span>
+      </a>
+      <a class="volver" href="../aula/#herramienta"><span aria-hidden="true">←</span> Volver al aula</a>
+    </div>
+  </header>
+
+  <main class="contenedor" id="planeador" tabindex="-1">
+    <header class="portada">
+      <div>
+        <p>Agronomía para no agrónomos</p>
+        <h1>Planeador de cultivo</h1>
+        <p>Calcula cuántas plantas caben en tu lote y estima cuánto invertir antes de sembrar.</p>
+      </div>
+    </header>
+
+    <noscript><p>Activa JavaScript para usar el planeador.</p></noscript>
+
+    <div class="acciones">
+      <button type="button" data-ejemplo>Usar ejemplo</button>
+      <button type="button" data-limpiar>Limpiar datos</button>
+      <a href="#resultados">Ver resultados <span aria-hidden="true">↓</span></a>
+      <span data-estado role="status"></span>
+    </div>
+
+    <div class="columnas">
+      <form id="datos" novalidate>
+        <section class="tarjeta" aria-labelledby="titulo-lote">
+          <h2 id="titulo-lote">Lote y siembra</h2>
+          <p id="ayuda-lote">Usa solo el área útil del lote. Los surcos corren a lo largo. Puedes usar punto o coma decimal.</p>
+          <div class="campos">
+            <label for="largo">Largo útil
+              <span class="campo"><input id="largo" name="largo" inputmode="decimal" maxlength="12" data-min="0.01" data-max="100000" required aria-describedby="ayuda-lote"><span aria-hidden="true">m</span></span>
+              <span class="unidad">Metros</span>
+            </label>
+            <label for="ancho">Ancho útil
+              <span class="campo"><input id="ancho" name="ancho" inputmode="decimal" maxlength="12" data-min="0.01" data-max="100000" required aria-describedby="ayuda-lote"><span aria-hidden="true">m</span></span>
+              <span class="unidad">Metros</span>
+            </label>
+            <label for="surco">Distancia entre surcos
+              <span class="campo"><input id="surco" name="surco" inputmode="decimal" maxlength="12" data-min="1" data-max="10000" required aria-describedby="ayuda-lote"><span aria-hidden="true">cm</span></span>
+              <span class="unidad">Centímetros</span>
+            </label>
+            <label for="planta">Distancia entre plantas
+              <span class="campo"><input id="planta" name="planta" inputmode="decimal" maxlength="12" data-min="1" data-max="10000" required aria-describedby="ayuda-lote"><span aria-hidden="true">cm</span></span>
+              <span class="unidad">Centímetros</span>
+            </label>
+          </div>
+          <p data-error-lote class="error" hidden>Revisa los campos marcados. Usa dimensiones mayores que cero y separaciones de al menos 1 cm.</p>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-costos">
+          <h2 id="titulo-costos">Costos del ciclo</h2>
+          <p id="ayuda-costos">Ingresa importes en pesos mexicanos. Los campos vacíos se calculan como cero.</p>
+          <div class="campos">
+            <label for="semilla">Por planta o semilla
+              <span class="campo"><span aria-hidden="true">$</span><input id="semilla" name="semilla" inputmode="decimal" maxlength="12" data-min="0" data-max="1000000" aria-describedby="ayuda-costos"></span>
+            </label>
+            <label for="preparacion">Preparación del terreno
+              <span class="campo"><span aria-hidden="true">$</span><input id="preparacion" name="preparacion" inputmode="decimal" maxlength="12" data-min="0" data-max="1000000000" aria-describedby="ayuda-costos"></span>
+            </label>
+            <label for="insumos">Agua y otros insumos
+              <span class="campo"><span aria-hidden="true">$</span><input id="insumos" name="insumos" inputmode="decimal" maxlength="12" data-min="0" data-max="1000000000" aria-describedby="ayuda-costos"></span>
+            </label>
+            <label for="mano">Mano de obra
+              <span class="campo"><span aria-hidden="true">$</span><input id="mano" name="mano" inputmode="decimal" maxlength="12" data-min="0" data-max="1000000000" aria-describedby="ayuda-costos"></span>
+            </label>
+          </div>
+          <p data-error-costos class="error" hidden>Revisa los importes marcados. Usa cero o una cantidad positiva.</p>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-cosecha">
+          <h2 id="titulo-cosecha">Proyección de cosecha</h2>
+          <p id="ayuda-cosecha">Opcional. Agrega tu rendimiento esperado y el precio de venta por kilogramo.</p>
+          <div class="campos">
+            <label for="rendimiento">Rendimiento por planta
+              <span class="campo"><input id="rendimiento" name="rendimiento" inputmode="decimal" maxlength="12" data-min="0" data-max="10000" aria-describedby="ayuda-cosecha"><span aria-hidden="true">kg</span></span>
+              <span class="unidad">Kilogramos por planta</span>
+            </label>
+            <label for="precio">Precio de venta
+              <span class="campo"><span aria-hidden="true">$</span><input id="precio" name="precio" inputmode="decimal" maxlength="12" data-min="0" data-max="1000000" aria-describedby="ayuda-cosecha"></span>
+              <span class="unidad">Pesos por kilogramo</span>
+            </label>
+          </div>
+          <p data-error-cosecha class="error" hidden>Revisa los campos marcados. Usa cero o una cantidad positiva.</p>
+        </section>
+      </form>
+
+      <section class="resultados" id="resultados" aria-labelledby="titulo-resultados" tabindex="-1">
+        <article class="tarjeta resumen">
+          <h2 id="titulo-resultados">Resumen del lote</h2>
+          <div class="parcela" data-parcela aria-hidden="true"><span></span></div>
+          <dl class="metricas">
+            <div><dt>Área útil</dt><dd><output for="largo ancho" data-resultado="area">—</output></dd></div>
+            <div><dt>Plantas estimadas</dt><dd><output for="largo ancho surco planta" data-resultado="plantas">—</output></dd></div>
+            <div><dt>Surcos</dt><dd><output for="ancho surco" data-resultado="surcos">—</output></dd></div>
+            <div><dt>Plantas por surco</dt><dd><output for="largo planta" data-resultado="porSurco">—</output></dd></div>
+          </dl>
+          <p data-distribucion>La estimación usa surcos completos y el área útil que indiques.</p>
+        </article>
+
+        <article class="tarjeta balance">
+          <h2>Costos y proyección</h2>
+          <dl>
+            <div><dt>Inversión del ciclo</dt><dd><output for="semilla preparacion insumos mano" data-resultado="inversion">—</output></dd></div>
+            <div><dt>Costo por planta</dt><dd><output for="semilla preparacion insumos mano" data-resultado="costoPlanta">—</output></dd></div>
+            <div><dt>Cosecha estimada</dt><dd><output for="rendimiento" data-resultado="cosecha">—</output></dd></div>
+            <div><dt>Ingreso estimado</dt><dd><output for="rendimiento precio" data-resultado="ingreso">—</output></dd></div>
+            <div class="balance__saldo"><dt>Saldo estimado</dt><dd><output for="semilla preparacion insumos mano rendimiento precio" data-resultado="saldo">—</output></dd></div>
+          </dl>
+          <p>La proyección supone que vendes toda la cosecha al precio indicado y considera solo los costos que ingresaste.</p>
+        </article>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
