@@ -234,13 +234,24 @@
   const purchaseDialog = document.querySelector("[data-purchase-dialog]");
   const certificateDialog = document.querySelector("[data-certificate-dialog]");
 
-  function openPurchase() {
-    if (config.checkout.enabled && config.checkout.apiBase) {
-      window.location.assign(`${config.checkout.apiBase}/checkout`);
-      return;
-    }
-    purchaseDialog?.showModal();
+  async function openPurchase(event) {
+    if (await window.agrotecCheckout?.open(event.currentTarget)) return;
+    if (purchaseDialog && !purchaseDialog.open) purchaseDialog.showModal();
   }
+
+  window.agrotecCheckout?.status().then((status) => {
+    if (!status?.enabled) return;
+    const places = status.availablePlaces;
+    const flag = document.querySelector("[data-enrollment-status]");
+    if (flag) flag.textContent = places > 0 ? "Inscripciones abiertas" : "Cupo completo";
+    const count = document.querySelector("[data-enrollment-places]");
+    if (count && Number.isSafeInteger(places) && places >= 0) {
+      count.textContent = places === 1 ? "1 lugar disponible" : places + " lugares disponibles";
+    }
+    document.querySelectorAll("[data-enrollment-note]").forEach((node) => {
+      node.textContent = "Pago único seguro con Stripe";
+    });
+  });
 
   document.querySelectorAll(".js-buy").forEach((button) => button.addEventListener("click", openPurchase));
   document.querySelector("[data-certificate-open]")?.addEventListener("click", () => certificateDialog?.showModal());
