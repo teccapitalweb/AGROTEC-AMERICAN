@@ -50,7 +50,7 @@ test("includes responsive and reduced-motion safeguards", () => {
   assert.match(css, /@media \(max-width: 560px\)/);
   assert.match(css, /@media \(max-width: 360px\)/);
   assert.match(css, /\.hero__visual\s*\{[\s\S]*?aspect-ratio:\s*16\s*\/\s*10/);
-  assert.match(css, /\.quick-facts\s*\{[\s\S]*?grid-template-columns:\s*1fr\s+1fr/);
+  assert.match(css, /\.course-facts__list\s*\{[^}]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /width=device-width, initial-scale=1/);
 });
