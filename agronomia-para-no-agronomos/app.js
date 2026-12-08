@@ -64,6 +64,50 @@
     node.textContent = String(new Date().getFullYear());
   });
 
+  const courseTabs = [...document.querySelectorAll("[data-course-tab]")];
+  const coursePanels = courseTabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+
+  function selectCourseTab(index) {
+    courseTabs.forEach((tab, tabIndex) => {
+      const selected = index === tabIndex;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      coursePanels[tabIndex].hidden = !selected;
+    });
+  }
+
+  function revealCourseSection(scroll = false) {
+    const target = document.getElementById(window.location.hash.slice(1));
+    const index = coursePanels.findIndex((panel) => panel.contains(target));
+    if (index === -1) return false;
+    selectCourseTab(index);
+    if (scroll) target.scrollIntoView();
+    return true;
+  }
+
+  if (courseTabs.length && !revealCourseSection(true)) selectCourseTab(0);
+  window.addEventListener("hashchange", () => revealCourseSection(true));
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      if (link.hash === window.location.hash) revealCourseSection(true);
+    });
+  });
+
+  courseTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectCourseTab(index));
+    tab.addEventListener("keydown", (event) => {
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const lastIndex = courseTabs.length - 1;
+      const step = event.key === "ArrowRight" ? 1 : -1;
+      let nextIndex = (index + step + courseTabs.length) % courseTabs.length;
+      if (event.key === "Home") nextIndex = 0;
+      if (event.key === "End") nextIndex = lastIndex;
+      selectCourseTab(nextIndex);
+      courseTabs[nextIndex].focus();
+    });
+  });
+
   const outcomeData = {
     cultivos: {
       number: "01",
