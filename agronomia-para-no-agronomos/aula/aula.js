@@ -1,9 +1,12 @@
+import { prepararCuenta } from './cuenta.js?v=1';
+
 const vistas = [...document.querySelectorAll('[data-vista]')];
 const menu = document.querySelector('.menu');
 const curso = document.getElementById('curso');
 const seccionesCurso = new Set(['clases', 'materiales', 'certificado']);
 
 let vistaActiva = 'inicio';
+let cuentaIniciada = false;
 
 function mostrar(enfocar = false) {
   const id = location.hash.slice(1);
@@ -21,6 +24,10 @@ function mostrar(enfocar = false) {
   for (const enlace of curso.querySelectorAll('[data-subnav]')) {
     if (enlace.hash === '#' + vistaActiva) enlace.setAttribute('aria-current', 'page');
     else enlace.removeAttribute('aria-current');
+  }
+  if (vistaActiva === 'cuenta' && !cuentaIniciada) {
+    cuentaIniciada = true;
+    void prepararCuenta(document.querySelector('[data-cuenta]'));
   }
   if (enfocar && id !== 'contenido') document.getElementById(vistaActiva).querySelector('h1').focus();
 }

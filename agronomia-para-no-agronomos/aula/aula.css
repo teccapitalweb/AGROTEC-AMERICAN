@@ -121,3 +121,98 @@ main { width: min(100%, 1160px); margin-inline: auto; padding: clamp(1.2rem, 4vw
   .ficha .flecha { top: .68rem; }
   .subnav a { font-size: .84rem; }
 }
+
+.cuenta {
+  max-width: 34rem;
+}
+
+.cuenta p:first-child {
+  margin-top: 0;
+}
+
+.cuenta__mensaje {
+  padding: .7rem .85rem;
+  margin-top: .85rem !important;
+  border-inline-start: 3px solid var(--verde);
+  border-radius: .35rem;
+  background: var(--acento);
+}
+
+.cuenta__mensaje:empty {
+  display: none;
+}
+
+.cuenta button {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cuenta button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.cuenta__opciones {
+  margin-top: .85rem;
+}
+
+.cuenta__opciones summary {
+  min-height: 44px;
+  padding: .55rem 0;
+  color: var(--verde);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cuenta__formulario {
+  display: grid;
+  gap: .7rem;
+  padding-top: .4rem;
+}
+
+.cuenta__formulario label {
+  display: grid;
+  gap: .25rem;
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.cuenta__formulario input {
+  min-height: 46px;
+  width: 100%;
+  padding: .55rem .75rem;
+  border: 1px solid #aab9a5;
+  border-radius: .55rem;
+  background: white;
+  color: var(--texto);
+  font: inherit;
+  font-weight: 400;
+}
+
+.cuenta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-top: .75rem;
+}
+
+.cuenta__acciones .accion {
+  margin-top: 0;
+}
+
+.cuenta__enlace {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--verde);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.cuenta__correo {
+  margin-top: .8rem !important;
+  overflow-wrap: anywhere;
+}
