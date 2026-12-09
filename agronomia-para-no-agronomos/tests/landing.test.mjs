@@ -19,12 +19,14 @@ test("renders the confirmed course facts from central configuration", () => {
   assert.match(config, /access:\s*"Sin vencimiento"/);
 });
 
-test("checks Stripe readiness before enabling the purchase interface", async () => {
+test("opens Stripe directly and retains the attempt used by the aula", async () => {
   assert.match(config, /checkout:[\s\S]*?enabled:\s*true/);
   const enrollment = await readFile(new URL("inscripcion.js", root), "utf8");
   assert.match(enrollment, /request\("status"\)/);
-  assert.match(enrollment, /if \(!enabled\) return false/);
-  assert.match(html, /todavía no se realizan cargos/i);
+  assert.match(enrollment, /request\("checkout", \{ attemptId \}\)/);
+  assert.match(enrollment, /remember\(storageKey, \{ url: url.href, deadline: .*?, attemptId \}\)/);
+  assert.match(enrollment, /location\.assign\(url\.href\)/);
+  assert.doesNotMatch(html + enrollment, /data-stripe-dialog|data-purchase-dialog|Continuar a Stripe|showModal\(/i);
   assert.doesNotMatch(html + js + config, /js\.stripe\.com|sk_(?:live|test)_|whsec_/i);
 });
 
@@ -52,7 +54,7 @@ test("includes responsive and reduced-motion safeguards", () => {
   assert.match(css, /@media \(max-width: 560px\)/);
   assert.match(css, /@media \(max-width: 360px\)/);
   assert.match(css, /\.hero__visual\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/);
-  assert.match(css, /\.course-facts__list\s*\{[^}]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/);
+  assert.match(css, /grid-template-areas:\s*"copy" "visual" "purchase"/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /width=device-width, initial-scale=1/);
 });
@@ -75,6 +77,19 @@ test("embeds the local promotional video with controls and a poster", () => {
   assert.match(html, /<source src="\.\/assets\/video-promocional\.mp4" type="video\/mp4"/);
   assert.ok(existsSync(new URL("assets/video-promocional.webp", root)));
   assert.ok(existsSync(new URL("assets/video-promocional.mp4", root)));
+});
+
+test("keeps the shared course sections and a single partner carousel", async () => {
+  assert.match(html, /Conoce el curso/);
+  assert.match(html, /Ya compré/);
+  assert.match(html, /id="certificado"/);
+  assert.match(html, /id="inscripcion"/);
+  assert.match(html, /Preguntas frecuentes/);
+  assert.doesNotMatch(html, /class="aula-acceso"|AgroTec América en cifras|class="course-intro"|class="closing"/i);
+  assert.equal((html.match(/data-logo-carousel/g) ?? []).length, 1);
+  const carousel = await readFile(new URL("proof-strip.css", root), "utf8");
+  assert.match(carousel, /@keyframes logo-carousel/);
+  assert.match(carousel, /prefers-reduced-motion/);
 });
 
 test("does not advertise a purchasable schema offer while checkout is inactive", () => {
