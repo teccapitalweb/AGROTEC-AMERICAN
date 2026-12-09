@@ -26,9 +26,9 @@
     </script>
     <link rel="preload" href="./assets/fonts/hanken-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=video-promocional" />
-    <link rel="stylesheet" href="./inscripcion.css?v=1" />
-    <link rel="stylesheet" href="./proof-strip.css?v=1" />
+    <link rel="preload" href="./assets/video-promocional.webp" as="image" fetchpriority="high" />
+    <link rel="stylesheet" href="./styles.css?v=portada-1" />
+    <link rel="stylesheet" href="./proof-strip.css?v=portada-1" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -59,85 +59,68 @@
           <img src="./assets/logo-agrotec.webp" alt="AGROTEC América" width="480" height="192" />
         </a>
         <nav class="desktop-nav" aria-label="Navegación principal">
-          <a href="#resultados">Qué aprenderás</a>
+          <a href="#detalles">Conoce el curso</a>
           <a href="#temario">Temario</a>
-          <a href="#ponente">Ponente</a>
           <a href="#certificado">Certificado</a>
-          <a href="./aula/">Aula</a>
         </nav>
-        <a class="nav-aula" href="./aula/">Ver aula</a>
-        <button class="nav-buy js-buy" type="button">Inscribirme</button>
+        <a class="nav-aula" href="./aula/#cuenta">Ya compré</a>
+        <button class="nav-buy js-buy" type="button"><span data-buy-label>Inscribirme</span></button>
         <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-nav">
           <span>Menú</span><i aria-hidden="true"></i>
         </button>
       </div>
       <nav class="mobile-nav" id="mobile-nav" aria-label="Navegación móvil" hidden>
-        <a href="#resultados">Qué aprenderás</a>
+        <a href="#detalles">Conoce el curso</a>
         <a href="#temario">Temario</a>
-        <a href="#ponente">Ponente</a>
         <a href="#certificado">Certificado</a>
-        <a href="./aula/">Ver aula</a>
-        <button class="button button--primary js-buy" type="button">Inscribirme</button>
+        <a href="./aula/#cuenta">Ya compré · Entrar a mi curso</a>
+        <button class="button button--primary js-buy" type="button"><span data-buy-label>Inscribirme</span></button>
       </nav>
     </header>
 
     <main id="contenido">
       <section class="hero" aria-labelledby="hero-title" data-hero>
-        <div class="hero__texture" aria-hidden="true"></div>
         <div class="shell hero__grid">
-          <div class="hero__badges" aria-label="Disponibilidad del curso">
-            <span data-enrollment-places>15 lugares</span>
-            <span data-enrollment-status>Inscripciones en preparación</span>
+          <div class="hero__copy">
+            <p class="hero__kicker">Curso en línea</p>
+            <h1 id="hero-title">Agronomía para <em>no agrónomos</em></h1>
+            <p class="hero__promise">Aprende a identificar problemas de cultivo y a tomar mejores decisiones sobre suelo, riego y sanidad vegetal.</p>
           </div>
+
           <figure class="hero__visual">
             <video controls playsinline preload="none" poster="./assets/video-promocional.webp"
                    aria-label="Video promocional de Agronomía para no agrónomos">
               <source src="./assets/video-promocional.mp4" type="video/mp4" />
             </video>
           </figure>
-          <div class="hero__copy reveal">
-            <h1 id="hero-title">Agronomía para <em>no agrónomos</em></h1>
-            <p class="hero__promise">Comprende tus cultivos, identifica problemas y toma mejores decisiones agrícolas.</p>
 
+          <div class="hero__purchase" data-payment-area>
             <div class="hero__offer" aria-label="Precio del curso">
               <div>
-                <span class="offer-label">Precio del curso</span>
-                <span class="price-reference">Antes <del data-reference-price>$1,050</del></span>
+                <span class="price-reference">Antes <del data-reference-price>$1,050</del> MXN</span>
+                <div class="price-now"><strong data-current-price>$550</strong><span>MXN</span></div>
               </div>
-              <div class="price-now"><small>Ahora</small><strong data-current-price>$550</strong><span>MXN</span></div>
+              <span class="hero__seats" data-enrollment-places hidden></span>
             </div>
-
             <div class="hero__actions">
-              <button class="button button--primary button--large js-buy" type="button">Inscribirme <span aria-hidden="true">↗</span></button>
-              <a class="button button--text" href="./aula/">Ver aula <span aria-hidden="true">↗</span></a>
+              <button class="button button--primary button--large js-buy" type="button"><span data-buy-label>Inscribirme</span> <span aria-hidden="true">↗</span></button>
+              <p class="checkout-state">Pago único seguro con Stripe</p>
             </div>
-            <p class="checkout-state" data-enrollment-note>Todavía no se realizan cargos.</p>
+            <p class="checkout-message" data-checkout-message role="status" hidden></p>
+            <ul class="hero__facts" aria-label="Datos del curso">
+              <li>5 módulos</li>
+              <li><span data-duration>6</span> horas</li>
+              <li>Acceso sin vencimiento</li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <div class="course-facts" aria-label="Datos del curso">
-        <ul class="shell course-facts__list">
-          <li><strong>5 módulos</strong><span>Temario del curso</span></li>
-          <li><strong><span data-duration>6</span> horas</strong><span>Duración del curso</span></li>
-          <li><strong>A tu ritmo</strong><span>Sin fecha de inicio</span></li>
-          <li><strong>Sin vencimiento</strong><span>Acceso al aula</span></li>
-        </ul>
-      </div>
-
-      <section class="proof-strip" aria-labelledby="agrotec-cifras">
+      <section class="proof-strip" aria-labelledby="logos-capacitacion" data-logo-carousel>
         <div class="shell proof-strip__shell">
-          <h2 id="agrotec-cifras">AgroTec América en cifras</h2>
-          <ul class="proof-strip__stats">
-            <li><strong>+300</strong><span>Egresados</span></li>
-            <li><strong>15</strong><span>Estados</span></li>
-            <li><strong>23</strong><span>Cursos técnicos</span></li>
-            <li><strong>103</strong><span>Clases</span></li>
-          </ul>
-          <a class="proof-strip__source" href="../#comunidad">Conoce la comunidad de AgroTec</a>
-          <div class="proof-strip__clients">
-            <h3 id="logos-capacitacion">Empresas e instituciones de la red de capacitación de Sinergia Agrícola</h3>
-            <div class="proof-strip__scroller" role="region" aria-labelledby="logos-capacitacion" tabindex="0">
+          <h2 id="logos-capacitacion">Empresas e instituciones que han confiado en nuestra red</h2>
+          <div class="proof-strip__scroller" id="logo-carousel" role="region" aria-label="Logotipos de la red de capacitación" tabindex="0">
+            <div class="proof-strip__track">
               <ul class="proof-strip__logos">
                 <li><img src="./assets/empresas/034-ipa.jpg" alt="Industrial Pecuaria de Los Altos" loading="lazy" decoding="async" /></li>
                 <li><img src="./assets/empresas/1646699991825.jpg" alt="Grupo Ferrogranos México" loading="lazy" decoding="async" /></li>
@@ -159,19 +142,13 @@
               </ul>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="course-intro" aria-labelledby="course-intro-title">
-        <div class="shell course-intro__layout">
-          <img src="./assets/icono-curso.webp" alt="" loading="lazy" decoding="async" />
-          <h2 id="course-intro-title">Entiende tus cultivos y <em>toma mejores decisiones en el campo.</em></h2>
+          <button class="proof-strip__pause" type="button" aria-controls="logo-carousel" data-carousel-pause hidden>Pausar carrusel</button>
         </div>
       </section>
 
       <section class="section course-details" id="detalles" aria-labelledby="course-details-title">
         <div class="shell course-details__shell">
-          <h2 id="course-details-title">Todo sobre este curso</h2>
+          <h2 id="course-details-title">Conoce el curso</h2>
           <div class="course-tablist" role="tablist" aria-label="Apartados del curso">
             <button type="button" role="tab" id="course-tab-ponente" aria-controls="ponente" aria-selected="true" data-course-tab><span aria-hidden="true">👨‍🏫</span><span>Ponente</span></button>
             <button type="button" role="tab" id="course-tab-resultados" aria-controls="resultados" aria-selected="false" tabindex="-1" data-course-tab><span aria-hidden="true">🎯</span><span>Qué aprenderás</span></button>
@@ -244,25 +221,6 @@
               <div><h3>Materiales del curso</h3><p>Consulta los recursos que se publiquen dentro del aula.</p></div>
               <div><h3>Acceso sin vencimiento</h3><p>Desde celular, tableta o computadora.</p></div>
             </div>
-            <section class="section certificate" id="certificado" aria-labelledby="certificate-title">
-              <div class="shell certificate__grid">
-                <div class="certificate__copy reveal">
-                  <span class="certificate__badge">IPCIL · Certificación digital</span>
-                  <h2 id="certificate-title">Certificado digital</h2>
-                  <p class="certificate__lead">Certificado oficial emitido por IPCIL con folio verificable.</p>
-                  <ul class="check-list">
-                    <li>Documento digital personalizado.</li>
-                    <li>Folio sujeto al mecanismo autorizado de validación.</li>
-                    <li>Emisión después de cumplir los criterios de aprobación.</li>
-                  </ul>
-                  <p class="certificate__legal">La compra no genera el certificado de forma automática. Su emisión está sujeta al proceso autorizado de acreditación y validación de IPCIL.</p>
-                </div>
-                <button class="certificate-preview reveal" type="button" data-certificate-open aria-label="Ampliar muestra anonimizada del certificado">
-                  <img src="./assets/certificado-ipcil-muestra-anonimizada.png" alt="Muestra ilustrativa y anonimizada del certificado IPCIL" width="1124" height="1406" loading="lazy" />
-                  <span>Ampliar muestra <i aria-hidden="true">↗</i></span>
-                </button>
-              </div>
-            </section>
           </section>
 
           <section class="section curriculum" id="temario" role="tabpanel" tabindex="0" aria-labelledby="course-tab-temario">
@@ -303,31 +261,42 @@
         </div>
       </section>
 
-      <section class="aula-acceso" aria-labelledby="access-title">
-        <div class="shell aula-acceso__inner">
-          <div>
-            <h2 id="access-title">Aula del curso</h2>
-            <p>Explora el temario y los apartados del aula. Las grabaciones y los materiales se incorporarán cuando estén disponibles.</p>
+      <section class="section certificate" id="certificado" aria-labelledby="certificate-title">
+        <div class="shell certificate__grid">
+          <div class="certificate__copy reveal">
+            <span class="certificate__badge">IPCIL · Certificación digital</span>
+            <h2 id="certificate-title">Certificado digital</h2>
+            <p class="certificate__lead">Certificado oficial emitido por IPCIL con folio verificable.</p>
+            <ul class="check-list">
+              <li>Documento digital personalizado.</li>
+              <li>Folio sujeto al mecanismo autorizado de validación.</li>
+              <li>Emisión después de cumplir los criterios de aprobación.</li>
+            </ul>
+            <p class="certificate__legal">La compra no genera el certificado de forma automática. Su emisión está sujeta al proceso autorizado de acreditación y validación de IPCIL.</p>
           </div>
-          <a class="button button--primary" href="./aula/">Ver aula <span aria-hidden="true">↗</span></a>
+          <button class="certificate-preview reveal" type="button" data-certificate-open aria-label="Ampliar muestra anonimizada del certificado">
+            <img src="./assets/certificado-ipcil-muestra-anonimizada.png" alt="Muestra ilustrativa y anonimizada del certificado IPCIL" width="1124" height="1406" loading="lazy" />
+            <span>Ampliar muestra <i aria-hidden="true">↗</i></span>
+          </button>
         </div>
       </section>
 
       <section class="section pricing" id="inscripcion" aria-labelledby="pricing-title" data-pricing>
         <div class="shell pricing__grid">
           <div class="pricing__intro reveal">
-            <h2 id="pricing-title">Inscripción al curso</h2>
-            <p>Consulta el precio y lo que incluye la inscripción.</p>
+            <h2 id="pricing-title">Inscríbete en línea</h2>
+            <p>Completa tu pago en Stripe y entra al aula con el correo que usaste para inscribirte.</p>
             <img src="./assets/planeacion.webp" alt="Productor revisando información del cultivo en una tableta" width="960" height="540" loading="lazy" />
           </div>
-          <article class="price-card reveal">
+          <article class="price-card reveal" data-payment-area>
             <span class="price-card__tag">Acceso completo</span>
             <p class="price-card__reference">Antes <del data-reference-price>$1,050</del> MXN</p>
             <div class="price-card__amount"><small>$</small><strong data-current-price-raw>550</strong><span>MXN</span></div>
             <p>Pago único · acceso sin vencimiento</p>
             <ul class="check-list check-list--dark"><li>Curso online grabado</li><li>Cinco módulos oficiales</li><li>Más de seis horas de formación</li><li>Materiales dentro del curso</li><li>Certificado sujeto a acreditación</li></ul>
-            <button class="button button--primary button--large js-buy" type="button">Inscribirme <span aria-hidden="true">↗</span></button>
-            <small class="price-card__status">Checkout seguro en preparación. No se realizará ningún cargo.</small>
+            <button class="button button--primary button--large js-buy" type="button"><span data-buy-label>Inscribirme</span> <span aria-hidden="true">↗</span></button>
+            <small class="price-card__status">Pago único seguro con Stripe</small>
+            <p class="checkout-message" data-checkout-message role="status" hidden></p>
           </article>
         </div>
       </section>
@@ -340,21 +309,12 @@
             <details><summary>¿Cuánto dura?<i aria-hidden="true">+</i></summary><p>La formación tiene una duración total de aproximadamente 6 horas y 8 minutos.</p></details>
             <details><summary>¿El acceso vence?<i aria-hidden="true">+</i></summary><p>El acceso es sin vencimiento y el curso no tiene fecha de inicio programada.</p></details>
             <details><summary>¿Puedo verlo desde el celular?<i aria-hidden="true">+</i></summary><p>Sí. Puedes consultar el aula desde celular, tableta o computadora.</p></details>
-            <details><summary>¿Cómo recibiré el acceso?<i aria-hidden="true">+</i></summary><p>La inscripción se encuentra en preparación. Puedes explorar el aula y consultar el temario mientras se habilita el acceso a las clases.</p></details>
+            <details><summary>¿Cómo recibiré el acceso?<i aria-hidden="true">+</i></summary><p>Cuando Stripe confirme el pago, podrás entrar al aula. Si vuelves en otro momento, usa «Ya compré» e inicia sesión con el correo de tu inscripción.</p></details>
             <details><summary>¿Cómo funciona el certificado?<i aria-hidden="true">+</i></summary><p>Se emitirá de forma digital por IPCIL, después de cumplir los criterios de aprobación y conforme al mecanismo autorizado de validación.</p></details>
           </div>
         </div>
       </section>
 
-      <section class="closing" aria-labelledby="closing-title">
-        <div class="closing__image" aria-hidden="true"></div>
-        <div class="shell closing__content reveal">
-          <p>AGROTEC América · Formación online</p>
-          <h2 id="closing-title">Entiende mejor el campo.<br />Decide con mayor seguridad.</h2>
-          <div><strong data-current-price>$550</strong><span>MXN · Pago único</span></div>
-          <button class="button button--lime button--large js-buy" type="button">Inscribirme <span aria-hidden="true">↗</span></button>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer">
@@ -365,36 +325,12 @@
       </div>
     </footer>
 
-    <div class="mobile-buy" data-mobile-buy hidden>
+    <div class="mobile-buy" data-mobile-buy data-payment-area hidden>
       <div><small>Precio del curso</small><strong data-current-price>$550</strong> <span>MXN</span></div>
-      <button class="js-buy" type="button">Inscribirme <span aria-hidden="true">↗</span></button>
+      <button class="js-buy" type="button"><span data-buy-label>Inscribirme</span> <span aria-hidden="true">↗</span></button>
+      <p class="checkout-message" data-checkout-message role="status" hidden></p>
     </div>
 
-
-    <dialog class="modal stripe-modal" data-stripe-dialog aria-labelledby="stripe-dialog-title" aria-describedby="stripe-dialog-description">
-      <button class="modal__close" type="button" data-close-dialog aria-label="Cerrar">×</button>
-      <span class="modal__icon" aria-hidden="true">✓</span>
-      <h2 id="stripe-dialog-title">Inscripción al curso</h2>
-      <p id="stripe-dialog-description">La inscripción es un pago único. Ya puedes consultar el temario en el aula. Las clases grabadas se publicarán próximamente y el acceso no vence.</p>
-      <div class="modal__summary"><span>Agronomía para no agrónomos</span><strong data-current-price>$550</strong><small>MXN</small></div>
-      <div class="stripe-modal__timer" data-stripe-timer hidden>
-        <span id="stripe-timer-label">Tiempo para completar este pago</span>
-        <strong data-stripe-clock role="timer" aria-labelledby="stripe-timer-label"></strong>
-      </div>
-      <p data-stripe-message role="status" hidden></p>
-      <button class="button button--primary" type="button" data-stripe-create>Preparar pago</button>
-      <a class="button button--primary" data-stripe-continue hidden>Continuar a Stripe <span aria-hidden="true">↗</span></a>
-      <a class="stripe-modal__aula" href="./aula/">Ver aula</a>
-    </dialog>
-
-    <dialog class="modal purchase-modal" data-purchase-dialog aria-labelledby="purchase-title">
-      <button class="modal__close" type="button" data-close-dialog aria-label="Cerrar">×</button>
-      <span class="modal__icon" aria-hidden="true">✓</span>
-      <h2 id="purchase-title">Inscripción en preparación</h2>
-      <p>El curso contempla 15 lugares. Puedes consultar el temario en el aula. Todavía no se realizan cargos.</p>
-      <div class="modal__summary"><span>Agronomía para no agrónomos</span><strong data-current-price>$550</strong><small>MXN</small></div>
-      <a class="button button--primary" href="./aula/">Ver aula</a>
-    </dialog>
 
     <dialog class="modal certificate-modal" data-certificate-dialog aria-labelledby="certificate-dialog-title">
       <button class="modal__close" type="button" data-close-dialog aria-label="Cerrar">×</button>
@@ -404,7 +340,7 @@
     </dialog>
 
     <script src="./site-config.js?v=aula-2026-2"></script>
-    <script src="./inscripcion.js?v=aula-2026-2"></script>
-    <script src="./app.js?v=inscripcion-2" onerror="document.documentElement.classList.remove('has-js')"></script>
+    <script src="./inscripcion.js?v=portada-1"></script>
+    <script src="./app.js?v=portada-1" onerror="document.documentElement.classList.remove('has-js')"></script>
   </body>
 </html>

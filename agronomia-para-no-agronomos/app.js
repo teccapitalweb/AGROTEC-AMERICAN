@@ -231,29 +231,7 @@
     });
   });
 
-  const purchaseDialog = document.querySelector("[data-purchase-dialog]");
   const certificateDialog = document.querySelector("[data-certificate-dialog]");
-
-  async function openPurchase(event) {
-    if (await window.agrotecCheckout?.open(event.currentTarget)) return;
-    if (purchaseDialog && !purchaseDialog.open) purchaseDialog.showModal();
-  }
-
-  window.agrotecCheckout?.status().then((status) => {
-    if (!status?.enabled) return;
-    const places = status.availablePlaces;
-    const flag = document.querySelector("[data-enrollment-status]");
-    if (flag) flag.textContent = places > 0 ? "Preinscripción abierta" : "Cupo completo";
-    const count = document.querySelector("[data-enrollment-places]");
-    if (count && Number.isSafeInteger(places) && places >= 0) {
-      count.textContent = places === 1 ? "1 lugar disponible" : places + " lugares disponibles";
-    }
-    document.querySelectorAll("[data-enrollment-note]").forEach((node) => {
-      node.textContent = "Pago único seguro con Stripe";
-    });
-  });
-
-  document.querySelectorAll(".js-buy").forEach((button) => button.addEventListener("click", openPurchase));
   document.querySelector("[data-certificate-open]")?.addEventListener("click", () => certificateDialog?.showModal());
 
   document.querySelectorAll("[data-close-dialog]").forEach((button) => {
@@ -264,6 +242,34 @@
       if (event.target === dialog) dialog.close();
     });
   });
+
+  const carousel = document.querySelector("[data-logo-carousel]");
+  if (carousel) {
+    const track = carousel.querySelector(".proof-strip__track");
+    const list = track.querySelector(".proof-strip__logos");
+    const clone = list.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    track.append(clone);
+    const scroller = carousel.querySelector(".proof-strip__scroller");
+    const pause = carousel.querySelector("[data-carousel-pause]");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => {
+      const moving = !motion.matches && pause.getAttribute("aria-pressed") !== "true";
+      carousel.classList.toggle("is-moving", moving);
+      pause.hidden = motion.matches;
+      clone.hidden = !moving;
+      if (moving) scroller.scrollLeft = 0;
+    };
+    pause.setAttribute("aria-pressed", "false");
+    pause.addEventListener("click", () => {
+      const paused = pause.getAttribute("aria-pressed") !== "true";
+      pause.setAttribute("aria-pressed", String(paused));
+      pause.textContent = paused ? "Reanudar carrusel" : "Pausar carrusel";
+      updateMotion();
+    });
+    motion.addEventListener("change", updateMotion);
+    updateMotion();
+  }
 
   const revealNodes = document.querySelectorAll(".reveal");
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
