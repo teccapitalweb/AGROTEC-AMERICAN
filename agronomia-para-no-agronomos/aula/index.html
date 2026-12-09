@@ -7,9 +7,10 @@
   <meta name="robots" content="noindex">
   <title>Aula · Agronomía para no agrónomos | Agrotec América</title>
   <link rel="icon" href="../assets/logo-agrotec.webp">
-  <link rel="stylesheet" href="./aula.css?v=contenido-2">
+  <link rel="stylesheet" href="./aula.css?v=planeador-1">
+  <link rel="stylesheet" href="../herramienta/planeador.css?v=planeador-1">
   <link rel="stylesheet" href="./pago.css?v=1">
-  <script type="module" src="./aula.js?v=contenido-3"></script>
+  <script type="module" src="./aula.js?v=planeador-1"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -58,6 +59,7 @@
         <nav class="fichas" aria-label="Información del curso">
           <a class="ficha" href="#clases"><strong>Clases</strong><span>Abre las grabaciones y consulta el temario.</span><span class="flecha" aria-hidden="true">→</span></a>
           <a class="ficha" href="#materiales"><strong>Materiales</strong><span>Consulta los archivos del curso.</span><span class="flecha" aria-hidden="true">→</span></a>
+          <a class="ficha" href="#herramienta"><strong>Planeador de cultivo</strong><span>Calcula las plantas y el costo de tu siembra.</span><span class="flecha" aria-hidden="true">→</span></a>
           <a class="ficha" href="#certificado"><strong>Certificado IPCIL</strong><span>Consulta cómo se acredita el curso.</span><span class="flecha" aria-hidden="true">→</span></a>
         </nav>
         <section class="aviso regalo" aria-labelledby="titulo-regalo">
@@ -131,18 +133,24 @@
         </section>
       </section>
       <section class="vista" id="herramienta" data-vista aria-labelledby="titulo-herramienta" hidden>
-        <header class="seccion">
-          <h1 id="titulo-herramienta" tabindex="-1">Herramienta</h1>
-          <p>Aplica lo que aprendiste en el módulo de planeación agrícola.</p>
+        <header class="seccion herramienta__cabecera">
+          <span class="estado">Herramienta del curso</span>
+          <h1 id="titulo-herramienta" tabindex="-1">Planeador de cultivo</h1>
+          <p>Diseña tu siembra, calcula los costos y estima la cosecha con los datos de tu lote.</p>
         </header>
-        <article class="aviso panel-herramienta">
+        <article class="aviso panel-herramienta" data-planeador-acceso>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M5 16l5-5 4 3 5-8M15 6h4v4"/></svg>
           <div>
-            <h2>Planeador de cultivo</h2>
-            <p>Calcula cuántas plantas caben en tu lote y estima el costo del ciclo antes de sembrar.</p>
-            <a class="accion accion--principal" href="../herramienta/">Abrir planeador <span aria-hidden="true">→</span></a>
+            <h2>Acceso al planeador</h2>
+            <p data-planeador-mensaje role="status">Inicia sesión con el correo que usaste al comprar el curso.</p>
+            <div class="herramienta__acciones" data-planeador-entrada>
+              <a class="accion accion--principal" href="#cuenta">Ir a Mi cuenta</a>
+              <a class="accion" href="../herramienta/">Probar demo <span aria-hidden="true">↗</span></a>
+            </div>
+            <button class="accion" type="button" data-planeador-reintentar hidden>Volver a intentar</button>
           </div>
         </article>
+        <div data-planeador-destino hidden></div>
       </section>
       <section class="vista" id="asistente" data-vista aria-labelledby="titulo-asistente" hidden>
         <header class="seccion">
@@ -162,7 +170,7 @@
           </details>
           <details>
             <summary><strong>¿Cómo uso el planeador?</strong></summary>
-            <p>Ingresa el largo y el ancho útiles de tu lote, las distancias de siembra y tus costos. Prueba el ejemplo del planeador si quieres conocer el cálculo.</p>
+            <p>Ingresa las medidas útiles de tu lote, las distancias de siembra y tus costos. El ejemplo te ayuda a empezar. Puedes descargar tus resultados como CSV y tu avance se guarda en este navegador al entrar con tu cuenta.</p>
             <a href="#herramienta">Ir a Herramienta</a>
           </details>
           <details>

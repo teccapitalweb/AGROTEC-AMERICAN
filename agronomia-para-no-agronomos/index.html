@@ -27,7 +27,7 @@
     <link rel="preload" href="./assets/fonts/hanken-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/video-promocional.webp" as="image" fetchpriority="high" />
-    <link rel="stylesheet" href="./styles.css?v=oferta-2" />
+    <link rel="stylesheet" href="./styles.css?v=planeador-1" />
     <link rel="stylesheet" href="./proof-strip.css?v=oferta-2" />
     <script type="application/ld+json">
       {
@@ -62,6 +62,7 @@
           <a href="#detalles">Conoce el curso</a>
           <a href="#temario">Temario</a>
           <a href="#certificado">Certificado</a>
+          <a href="#herramienta">Herramienta</a>
         </nav>
         <a class="nav-aula" href="./aula/#cuenta">Ya compré</a>
         <button class="nav-buy js-buy" type="button"><span data-buy-label>Inscribirme</span></button>
@@ -73,6 +74,7 @@
         <a href="#detalles">Conoce el curso</a>
         <a href="#temario">Temario</a>
         <a href="#certificado">Certificado</a>
+        <a href="#herramienta">Herramienta</a>
         <a href="./aula/#cuenta">Ya compré · Entrar a mi curso</a>
         <button class="button button--primary js-buy" type="button"><span data-buy-label>Inscribirme</span></button>
       </nav>
@@ -117,6 +119,7 @@
             <div class="hero__actions">
               <button class="button button--primary button--large js-buy" type="button"><span data-buy-label>Inscribirme</span> <span data-buy-amount>por <strong data-current-price>$550</strong> MXN</span></button>
               <p class="checkout-state">Pago único seguro con Stripe</p>
+              <a class="hero__demo" href="./herramienta/" data-abrir-demo>Probar la herramienta <span aria-hidden="true">↗</span></a>
             </div>
             <p class="checkout-message" data-checkout-message role="status" hidden></p>
           </div>
@@ -294,25 +297,22 @@
         </div>
       </section>
 
-      <section class="course-reviews" id="resenas" aria-labelledby="course-reviews-title">
-        <div class="shell course-reviews__inner">
-          <h2 id="course-reviews-title">Reseñas de <em>Sinergia Agrícola</em></h2>
-          <p>Opiniones sobre los cursos de nuestra consultora hermana.</p>
-          <div class="course-reviews__track" role="region" aria-label="Opiniones de Sinergia Agrícola" tabindex="0">
-            <figure>
-              <blockquote>«Excelente curso, muy bien explicado […]»</blockquote>
-              <figcaption>Rosa María B.</figcaption>
-            </figure>
-            <figure>
-              <blockquote>«[…] están actualizados y muy completos.»</blockquote>
-              <figcaption>Rockdrigo O.</figcaption>
-            </figure>
-            <figure>
-              <blockquote>«[…] temas muy completos sobre el manejo adecuado en el campo agrícola»</blockquote>
-              <figcaption>Ana T.</figcaption>
-            </figure>
+      <section class="course-tool" id="herramienta" aria-labelledby="course-tool-title">
+        <div class="shell course-tool__grid">
+          <div class="course-tool__copy">
+            <p class="micro-label">Incluido con el curso</p>
+            <h2 id="course-tool-title">Planeador de cultivo</h2>
+            <p>Calcula cuántas plantas caben en tu terreno y cuánto necesitas invertir. En el aula también podrás estimar la cosecha, revisar el costo por kilo y descargar tu plan.</p>
+            <div class="course-tool__actions">
+              <a class="button button--primary" href="./herramienta/" data-abrir-demo>Probar demo gratis <span aria-hidden="true">↗</span></a>
+              <span>3 minutos · Sin registro</span>
+            </div>
           </div>
-          <a class="course-reviews__source" href="https://sinergiamexico.it.com/cana-de-azucar/" target="_blank" rel="noopener">Ver las reseñas publicadas por Sinergia Agrícola <span aria-hidden="true">↗</span></a>
+          <figure class="course-tool__preview">
+            <figcaption>Ejemplo · Lote de 20 × 10 m</figcaption>
+            <div class="course-tool__rows" aria-hidden="true"></div>
+            <dl><div><dt>Surcos</dt><dd>12</dd></div><div><dt>Plantas</dt><dd>792</dd></div><div><dt>Área útil</dt><dd>200 m²</dd></div></dl>
+          </figure>
         </div>
       </section>
 
@@ -374,8 +374,17 @@
       <p>Ejemplo visual. El documento final se emite de forma personalizada y está sujeto al mecanismo autorizado de aprobación y validación.</p>
     </dialog>
 
+    <dialog class="tool-dialog" data-demo-dialog aria-labelledby="tool-dialog-title">
+      <header class="tool-dialog__bar">
+        <h2 id="tool-dialog-title">Demo del planeador</h2>
+        <form method="dialog"><button class="tool-dialog__close" type="submit" autofocus>Volver al curso <span aria-hidden="true">×</span></button></form>
+      </header>
+      <iframe title="Demo interactiva del planeador de cultivo" data-demo-frame></iframe>
+    </dialog>
+
     <script src="./site-config.js?v=aula-2026-2"></script>
     <script src="./inscripcion.js?v=oferta-2"></script>
     <script src="./app.js?v=oferta-2" onerror="document.documentElement.classList.remove('has-js')"></script>
+    <script type="module" src="./herramienta/demo-dialog.js?v=planeador-1"></script>
   </body>
 </html>

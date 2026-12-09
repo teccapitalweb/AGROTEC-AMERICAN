@@ -1,13 +1,25 @@
-(() => {
-  "use strict";
+export async function cargarPlaneador(destino, cuenta, signal) {
+  const url = new URL("./?v=planeador-1", import.meta.url);
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error("No se pudo abrir el planeador");
+  const page = new DOMParser().parseFromString(await response.text(), "text/html");
+  const root = page.querySelector("[data-planeador]");
+  signal.throwIfAborted();
+  if (!root) throw new Error("El planeador no está disponible");
+  montarPlaneador(root, { cuenta });
+  destino.replaceChildren(root);
+}
 
-  const form = document.getElementById("datos");
+export function montarPlaneador(root, { demo = false, cuenta } = {}) {
+  root.toggleAttribute("data-demo", demo);
+  const form = root.querySelector("#datos");
   const inputs = [...form.querySelectorAll("input[name]")];
-  const results = new Map([...document.querySelectorAll("[data-resultado]")].map(node => [node.dataset.resultado, node]));
-  const status = document.querySelector("[data-estado]");
-  const plot = document.querySelector("[data-parcela]");
-  const distribution = document.querySelector("[data-distribucion]");
-  const storageKey = "agrotec-planeador-cultivo-v1";
+  const results = new Map([...root.querySelectorAll("[data-resultado]")].map(node => [node.dataset.resultado, node]));
+  const status = root.querySelector("[data-estado]");
+  const plot = root.querySelector("[data-parcela]");
+  const distribution = root.querySelector("[data-distribucion]");
+  const download = root.querySelector("[data-exportar]");
+  const storageKey = !demo && cuenta ? "agrotec-planeador-alumno-v1:" + cuenta : null;
   const number = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 });
   const hectares = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 4 });
   const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
@@ -27,7 +39,7 @@
 
   function restore() {
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey));
+      const saved = storageKey && JSON.parse(localStorage.getItem(storageKey));
       if (saved?.values && typeof saved.values === "object") {
         fill(saved.values);
         showingExample = saved.example === true;
@@ -43,6 +55,7 @@
   }
 
   function save() {
+    if (!storageKey) return false;
     try {
       const values = Object.fromEntries(inputs.map(input => [input.name, input.value]));
       localStorage.setItem(storageKey, JSON.stringify({ values, example: showingExample }));
@@ -79,9 +92,9 @@
     const invalidLot = invalid(["largo", "ancho", "surco", "planta"]);
     const invalidBudget = invalid(["semilla", "preparacion", "insumos", "mano"]);
     const invalidHarvest = invalid(["rendimiento", "precio"]);
-    document.querySelector("[data-error-lote]").hidden = !invalidLot;
-    document.querySelector("[data-error-costos]").hidden = !invalidBudget;
-    document.querySelector("[data-error-cosecha]").hidden = !invalidHarvest;
+    root.querySelector("[data-error-lote]").hidden = !invalidLot;
+    root.querySelector("[data-error-costos]").hidden = !invalidBudget;
+    root.querySelector("[data-error-cosecha]").hidden = !invalidHarvest;
 
     const { largo, ancho, surco, planta, semilla, preparacion, insumos, mano, rendimiento, precio } =
       Object.fromEntries(Object.entries(data).map(([key, field]) => [key, field.value]));
@@ -102,9 +115,11 @@
     output("inversion", investment, money);
     output("costoPlanta", investment !== null && plants > 0 ? investment / plants : null, money);
     output("cosecha", harvest, number, " kg");
+    output("costoKilo", investment !== null && harvest > 0 ? investment / harvest : null, money);
     output("ingreso", revenue, money);
     output("saldo", balance, money);
     results.get("saldo").toggleAttribute("data-perdida", balance !== null && balance < 0);
+    download.disabled = demo || plants === null || invalidLot || invalidBudget || invalidHarvest;
 
     plot.toggleAttribute("data-vacia", !plants);
     if (plants > 0) {
@@ -134,18 +149,38 @@
     showingExample = false;
     update();
   });
-  document.querySelector("[data-ejemplo]").addEventListener("click", () => {
+  root.querySelector("[data-ejemplo]").addEventListener("click", () => {
     fill(example);
     showingExample = true;
     update("Ejemplo cargado.");
   });
-  document.querySelector("[data-limpiar]").addEventListener("click", () => {
+  root.querySelector("[data-limpiar]").addEventListener("click", () => {
     fill(null);
     showingExample = false;
     update("Campos limpios.");
     inputs[0].focus();
   });
+  root.querySelector("[data-ver-resultados]").addEventListener("click", () => {
+    root.querySelector("#resultados").focus();
+  });
+  download.addEventListener("click", () => {
+    if (download.disabled) return;
+    const fields = inputs.map(input => [
+      input.labels[0].childNodes[0].textContent.trim(), readValue(input).value ?? "",
+    ]);
+    const totals = [...results.values()].map(output => [
+      output.closest("dl > div").querySelector("dt").textContent, output.value,
+    ]);
+    const rows = [["Concepto", "Valor"], ...fields, ...totals];
+    const csv = rows.map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "planeador-de-cultivo.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 
   status.textContent = restore();
   render();
-})();
+}
