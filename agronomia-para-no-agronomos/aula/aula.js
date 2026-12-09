@@ -1,19 +1,23 @@
 import { prepararCuenta } from './cuenta.js?v=contenido-1';
 import { iniciarRegreso } from './pago.js?v=1';
+import { prepararSurco } from './surco.js?v=campus-1';
 
 const api = 'https://api.agrotecamerican.com/agronomia/';
+const conectarSurco = prepararSurco(document.getElementById('asistente'), api + 'asistente');
 const pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
 const vistas = [...document.querySelectorAll('[data-vista]')];
 const menu = document.querySelector('.menu');
 const curso = document.getElementById('curso');
 const seccionesCurso = new Set(['clases', 'materiales', 'certificado']);
-const vistasConSesion = new Set(['cuenta', 'clases', 'materiales', 'herramienta']);
+const vistasConSesion = new Set(['inicio', 'cuenta', 'clases', 'materiales', 'herramienta', 'asistente']);
 const vistasRecursos = [...document.querySelectorAll('[data-recursos]')];
 const visor = document.querySelector('[data-visor]');
 const visorTitulo = visor.querySelector('[data-visor-titulo]');
 const visorMensaje = visor.querySelector('[data-visor-mensaje]');
 const visorLienzo = visor.querySelector('[data-visor-lienzo]');
 const visorDescarga = visor.querySelector('[data-visor-descargar]');
+const visorPie = visor.querySelector('[data-visor-pie]');
+const marcarClase = visor.querySelector('[data-marcar-clase]');
 const paginas = visor.querySelector('[data-visor-pdf]');
 const paginaActual = visor.querySelector('[data-pagina-actual]');
 const paginaAnterior = paginas.querySelector('[data-pagina="-1"]');
@@ -23,6 +27,12 @@ const mensajePlaneador = accesoPlaneador.querySelector('[data-planeador-mensaje]
 const entradaPlaneador = accesoPlaneador.querySelector('[data-planeador-entrada]');
 const reintentarPlaneador = accesoPlaneador.querySelector('[data-planeador-reintentar]');
 const destinoPlaneador = document.querySelector('[data-planeador-destino]');
+const nombresClases = [...document.querySelectorAll('[data-temario] summary strong')].map((titulo) => titulo.textContent);
+const programa = nombresClases.map((titulo, i) => ({ id: 'clase-' + (i + 1), titulo, bloqueado: true }));
+const imagenClases = new URL('../assets/aula-clases.webp', import.meta.url).href;
+const imagenMateriales = new URL('../assets/aula-materiales.webp', import.meta.url).href;
+let completadas = new Set();
+let clasesCargadas = [];
 
 let vistaActiva = 'inicio';
 let cuentaIniciada = false;
@@ -44,6 +54,70 @@ async function solicitar(usuario, ruta, signal) {
   });
 }
 
+function crear(etiqueta, clase, texto) {
+  const nodo = document.createElement(etiqueta);
+  if (clase) nodo.className = clase;
+  if (texto) nodo.textContent = texto;
+  return nodo;
+}
+
+function portada(src) {
+  const imagen = crear('img');
+  imagen.src = src;
+  imagen.alt = '';
+  imagen.loading = 'lazy';
+  imagen.decoding = 'async';
+  return imagen;
+}
+
+function duracionDe(item) {
+  if (!Number.isFinite(item.duracion) || item.duracion <= 0) return '';
+  const min = Math.max(1, Math.round(item.duracion / 60));
+  const horas = Math.floor(min / 60);
+  return horas ? horas + ' h ' + (min % 60) + ' min' : min + ' min';
+}
+
+function filaClase(item, indice, siguiente) {
+  const li = crear('li');
+  const boton = crear('button', 'recursos__boton curso-fila');
+  boton.type = 'button';
+  boton.dataset.claseId = item.id;
+  boton.dataset.publicado = String(!item.bloqueado);
+  const hecho = completadas.has(item.id);
+  boton.classList.toggle('curso-fila--siguiente', siguiente);
+  const texto = crear('span', 'curso-fila__texto');
+  texto.append(crear('small', 'rotulo', hecho ? 'Completada' : siguiente ? 'Tu siguiente clase' : item.bloqueado ? 'Clase del curso' : 'Disponible'),
+    crear('strong', '', item.titulo),
+    crear('span', 'curso-fila__duracion', [duracionDe(item), item.bloqueado ? '' : 'Disponible ahora'].filter(Boolean).join(' · ')));
+  const icono = crear('span', 'curso-fila__play', hecho ? '✓' : item.bloqueado ? '—' : '▷');
+  icono.setAttribute('aria-hidden', 'true');
+  const numero = crear('span', 'curso-fila__numero', String(indice + 1).padStart(2, '0'));
+  numero.setAttribute('aria-hidden', 'true');
+  boton.append(numero, portada(imagenClases), texto, icono);
+  boton.disabled = item.bloqueado;
+  boton.addEventListener('click', () => void abrirRecurso('clases', item));
+  li.append(boton);
+  return li;
+}
+
+function tarjetaMaterial(item, indice) {
+  const li = crear('li', 'material-tarjeta');
+  const cubierta = crear('div', 'material-tarjeta__portada');
+  const formato = String(item.formato || 'Archivo').toUpperCase();
+  cubierta.append(portada(imagenMateriales), crear('span', 'material-tarjeta__formato', formato),
+    crear('span', 'material-tarjeta__numero', String(indice + 1).padStart(2, '0')));
+  const cuerpo = crear('div', 'material-tarjeta__cuerpo');
+  const pie = crear('div', 'material-tarjeta__pie');
+  const boton = crear('button', 'accion accion--principal', 'Abrir');
+  boton.type = 'button';
+  boton.setAttribute('aria-label', 'Abrir ' + item.titulo);
+  boton.addEventListener('click', () => void abrirRecurso('materiales', item));
+  pie.append(crear('strong', '', '✓ Incluido'), boton);
+  cuerpo.append(crear('h3', '', item.titulo), crear('p', '', 'Material del curso · ' + formato), pie);
+  li.append(cubierta, cuerpo);
+  return li;
+}
+
 function pintarRecursos(vista, { mensaje = '', entrar = false, reintentar = false, elementos = [] } = {}) {
   const estado = vista.querySelector('[data-estado]');
   const lista = vista.querySelector('[data-lista]');
@@ -52,35 +126,25 @@ function pintarRecursos(vista, { mensaje = '', entrar = false, reintentar = fals
   estado.hidden = !mensaje;
   vista.querySelector('[data-entrar]').hidden = !entrar;
   vista.querySelector('[data-reintentar]').hidden = !reintentar;
-  lista.hidden = !elementos.length;
-  lista.replaceChildren(...elementos.map((item) => {
-    const li = document.createElement('li');
-    const boton = document.createElement('button');
-    const datos = document.createElement('span');
-    const titulo = document.createElement('strong');
-    const detalle = document.createElement('small');
-    const accion = document.createElement('span');
-    boton.className = 'recursos__boton';
-    boton.type = 'button';
-    titulo.textContent = item.titulo;
-    if (tipo === 'materiales') {
-      detalle.textContent = String(item.formato || 'Archivo').toUpperCase();
-    } else if (Number.isFinite(item.duracion) && item.duracion > 0) {
-      const minutos = Math.max(1, Math.round(item.duracion / 60));
-      const horas = Math.floor(minutos / 60);
-      detalle.textContent = horas ? horas + ' h ' + (minutos % 60) + ' min' : minutos + ' min';
-    } else {
-      detalle.textContent = typeof item.duracion === 'string' ? item.duracion : '';
-    }
-    detalle.hidden = !detalle.textContent;
-    accion.className = 'recursos__abrir';
-    accion.textContent = tipo === 'clases' ? 'Reproducir' : 'Abrir';
-    datos.append(titulo, detalle);
-    boton.append(datos, accion);
-    boton.addEventListener('click', () => void abrirRecurso(tipo, item));
-    li.append(boton);
-    return li;
-  }));
+  if (tipo === 'clases') {
+    const registradas = new Map(elementos.map(item => [item.id, item]));
+    const clases = programa.map(item => registradas.get(item.id) || item);
+    const siguiente = clases.find(item => !item.bloqueado && !completadas.has(item.id));
+    lista.hidden = false;
+    lista.replaceChildren(...clases.map((item, i) => filaClase(item, i, item === siguiente)));
+  } else {
+    const recursos = vista.hasAttribute('data-resumen') ? elementos.slice(0, 3) : elementos;
+    lista.hidden = !recursos.length;
+    lista.replaceChildren(...recursos.map(tarjetaMaterial));
+  }
+}
+
+function pintarAvance() {
+  const porcentaje = Math.round(completadas.size / programa.length * 100);
+  document.querySelector('[data-avance]').value = completadas.size;
+  document.querySelector('[data-avance-texto]').textContent = porcentaje + '%';
+  document.querySelector('[data-estado-avance]').textContent = porcentaje === 100 ? 'Completado' : porcentaje > 0 ? 'En progreso' : 'Por empezar';
+  document.querySelector('[data-comenzar]').firstChild.textContent = porcentaje > 0 ? 'Continuar curso ' : 'Comenzar curso ';
 }
 
 function mostrarAccesoPlaneador(mensaje, { entrar = false, reintentar = false } = {}) {
@@ -121,12 +185,25 @@ reintentarPlaneador.addEventListener('click', () => {
 export async function actualizarContenido(usuario) {
   if (sesion !== usuario) {
     cerrarVisor();
+    conectarSurco(null);
     accesoConfirmado = null;
     cargaPlaneador?.abort();
     cargaPlaneador = null;
     destinoPlaneador.replaceChildren();
+    clasesCargadas = [];
+    completadas = new Set();
+    if (usuario?.uid) {
+      try {
+        const guardado = JSON.parse(localStorage.getItem('agronomia-avance:' + usuario.uid));
+        if (Array.isArray(guardado)) completadas = new Set(guardado.filter(id => programa.some(item => item.id === id)));
+      } catch {}
+    }
+    pintarAvance();
   }
   sesion = usuario;
+  const avatar = document.querySelector('[data-avatar-cuenta]');
+  avatar.dataset.inicial = usuario?.displayName?.trim().charAt(0).toUpperCase() || usuario?.email?.charAt(0).toUpperCase() || '';
+  for (const contador of document.querySelectorAll('[data-total-materiales]')) contador.textContent = '—';
   consulta?.abort();
   consulta = null;
 
@@ -150,6 +227,7 @@ export async function actualizarContenido(usuario) {
     const respuesta = await solicitar(usuario, 'contenido', control.signal);
     if (consulta !== control) return;
     if (respuesta.status === 401 || respuesta.status === 403) {
+      conectarSurco(null);
       accesoConfirmado = null;
       cargaPlaneador?.abort();
       cargaPlaneador = null;
@@ -165,15 +243,22 @@ export async function actualizarContenido(usuario) {
     }
     if (!respuesta.ok) throw new Error('contenido no disponible');
     accesoConfirmado = usuario;
+    conectarSurco(usuario);
     void abrirPlaneador();
     const contenido = await respuesta.json();
     if (consulta !== control) return;
+    const filtrar = (elementos) => elementos.filter((item) =>
+      typeof item?.id === 'string' && /^[a-z0-9_-]{1,100}$/i.test(item.id) &&
+      typeof item.titulo === 'string' && item.titulo.trim());
+    if (!Array.isArray(contenido.clases) || !Array.isArray(contenido.materiales)) throw new Error('contenido incompleto');
+    clasesCargadas = filtrar(contenido.clases);
+    const materiales = filtrar(contenido.materiales);
+    for (const contador of document.querySelectorAll('[data-total-materiales]')) {
+      contador.textContent = materiales.length + (materiales.length === 1 ? ' recurso' : ' recursos');
+    }
     for (const vista of vistasRecursos) {
       const tipo = vista.dataset.recursos;
-      if (!Array.isArray(contenido[tipo])) throw new Error('contenido incompleto');
-      const elementos = contenido[tipo].filter((item) =>
-        typeof item?.id === 'string' && /^[a-z0-9_-]{1,100}$/i.test(item.id) &&
-        typeof item.titulo === 'string' && item.titulo.trim());
+      const elementos = tipo === 'clases' ? clasesCargadas : materiales;
       const mensaje = tipo === 'clases' ? 'Las grabaciones aún están en preparación.' :
         'Los materiales aún están en preparación.';
       pintarRecursos(vista, elementos.length ? { elementos } : { mensaje });
@@ -203,7 +288,10 @@ function cerrarVisor() {
   visorLienzo.hidden = true;
   visorDescarga.removeAttribute('href');
   visorDescarga.hidden = true;
+  marcarClase.hidden = true;
   paginas.hidden = true;
+  visorPie.hidden = true;
+  visor.removeAttribute('data-documento');
 }
 
 function abrirVideo(url, titulo) {
@@ -234,7 +322,8 @@ async function mostrarPagina(abierto, n) {
     if (recurso !== abierto) return;
     const base = pagina.getViewport({ scale: 1 });
     const densidad = Math.min(window.devicePixelRatio || 1, 2);
-    const ancho = Math.min(visorLienzo.clientWidth || visor.clientWidth || 300, 820);
+    const disponible = Math.max(100, visorLienzo.clientHeight - 16);
+    const ancho = Math.min(visorLienzo.clientWidth - 16 || 284, disponible * base.width / base.height, 820);
     const viewport = pagina.getViewport({ scale: ancho * densidad / base.width });
     const canvas = document.createElement('canvas');
     canvas.width = Math.ceil(viewport.width);
@@ -275,6 +364,7 @@ async function abrirPdf(abierto, archivo) {
   abierto.documento = await abierto.pdf.promise;
   if (recurso !== abierto) return;
   abierto.pagina = 1;
+  visor.dataset.documento = '';
   visorLienzo.hidden = false;
   paginas.hidden = false;
   await mostrarPagina(abierto, 1);
@@ -313,7 +403,12 @@ async function abrirRecurso(tipo, item) {
     if (!respuesta.ok) throw new Error('recurso no disponible');
     if (tipo === 'clases') {
       const { embedUrl, url } = await respuesta.json();
-      if (recurso === abierto) abrirVideo(embedUrl || url, item.titulo);
+      if (recurso === abierto) {
+        abrirVideo(embedUrl || url, item.titulo);
+        abierto.claseId = item.id;
+        marcarClase.hidden = completadas.has(item.id);
+        visorPie.hidden = marcarClase.hidden;
+      }
       return;
     }
 
@@ -326,6 +421,7 @@ async function abrirRecurso(tipo, item) {
     const nombre = item.titulo.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').trim().slice(0, 110);
     visorDescarga.download = nombre.replace(new RegExp('\\.' + formato + '$', 'i'), '') + '.' + formato;
     visorDescarga.hidden = false;
+    visorPie.hidden = false;
     if (formato === 'pdf') {
       try {
         await abrirPdf(abierto, archivo);
@@ -334,6 +430,7 @@ async function abrirRecurso(tipo, item) {
         visorLienzo.replaceChildren();
         visorLienzo.hidden = true;
         paginas.hidden = true;
+        visor.removeAttribute('data-documento');
         visorMensaje.textContent = 'El visor no pudo abrir este PDF. Puedes descargarlo para leerlo.';
       }
     } else {
@@ -345,6 +442,27 @@ async function abrirRecurso(tipo, item) {
     clearTimeout(limite);
   }
 }
+
+marcarClase.addEventListener('click', () => {
+  if (!recurso?.claseId) return;
+  completadas.add(recurso.claseId);
+  if (sesion?.uid) {
+    try { localStorage.setItem('agronomia-avance:' + sesion.uid, JSON.stringify([...completadas])); } catch {}
+  }
+  pintarAvance();
+  cerrarVisor();
+  for (const vista of vistasRecursos.filter(vista => vista.dataset.recursos === 'clases')) {
+    pintarRecursos(vista, { elementos: clasesCargadas });
+  }
+  document.querySelector('[data-vista]:not([hidden]) [data-clase-id]:not(:disabled)')?.focus({ preventScroll: true });
+});
+
+document.querySelector('[data-comenzar]').addEventListener('click', event => {
+  const item = clasesCargadas.find(clase => !completadas.has(clase.id));
+  if (!item) return;
+  event.preventDefault();
+  void abrirRecurso('clases', item);
+});
 
 for (const boton of paginas.querySelectorAll('[data-pagina]')) {
   boton.addEventListener('click', () => {
@@ -391,7 +509,10 @@ function mostrar(enfocar = false) {
     });
   }
   void abrirPlaneador();
-  if (enfocar && id !== 'contenido') document.getElementById(vistaActiva).querySelector('h1').focus();
+  if (enfocar && id !== 'contenido') {
+    document.getElementById('contenido').scrollTop = 0;
+    document.getElementById(vistaActiva).querySelector('h1').focus({ preventScroll: true });
+  }
 }
 
 mostrar();
