@@ -7,7 +7,7 @@ const vistas = [...document.querySelectorAll('[data-vista]')];
 const menu = document.querySelector('.menu');
 const curso = document.getElementById('curso');
 const seccionesCurso = new Set(['clases', 'materiales', 'certificado']);
-const vistasConSesion = new Set(['cuenta', 'clases', 'materiales']);
+const vistasConSesion = new Set(['cuenta', 'clases', 'materiales', 'herramienta']);
 const vistasRecursos = [...document.querySelectorAll('[data-recursos]')];
 const visor = document.querySelector('[data-visor]');
 const visorTitulo = visor.querySelector('[data-visor-titulo]');
@@ -18,6 +18,11 @@ const paginas = visor.querySelector('[data-visor-pdf]');
 const paginaActual = visor.querySelector('[data-pagina-actual]');
 const paginaAnterior = paginas.querySelector('[data-pagina="-1"]');
 const paginaSiguiente = paginas.querySelector('[data-pagina="1"]');
+const accesoPlaneador = document.querySelector('[data-planeador-acceso]');
+const mensajePlaneador = accesoPlaneador.querySelector('[data-planeador-mensaje]');
+const entradaPlaneador = accesoPlaneador.querySelector('[data-planeador-entrada]');
+const reintentarPlaneador = accesoPlaneador.querySelector('[data-planeador-reintentar]');
+const destinoPlaneador = document.querySelector('[data-planeador-destino]');
 
 let vistaActiva = 'inicio';
 let cuentaIniciada = false;
@@ -26,6 +31,8 @@ let usuarioCuenta = null;
 let usuarioPago = null;
 let consulta = null;
 let recurso = null;
+let accesoConfirmado = null;
+let cargaPlaneador = null;
 
 async function solicitar(usuario, ruta, signal) {
   const token = await usuario.getIdToken();
@@ -76,13 +83,56 @@ function pintarRecursos(vista, { mensaje = '', entrar = false, reintentar = fals
   }));
 }
 
+function mostrarAccesoPlaneador(mensaje, { entrar = false, reintentar = false } = {}) {
+  mensajePlaneador.textContent = mensaje;
+  accesoPlaneador.hidden = false;
+  entradaPlaneador.hidden = !entrar;
+  reintentarPlaneador.hidden = !reintentar;
+  destinoPlaneador.hidden = true;
+}
+
+async function abrirPlaneador() {
+  if (vistaActiva !== 'herramienta' || !accesoConfirmado || cargaPlaneador || destinoPlaneador.firstElementChild) return;
+  const control = new AbortController();
+  cargaPlaneador = control;
+  const limite = setTimeout(() => control.abort(), 12000);
+  mostrarAccesoPlaneador('Cargando el planeador…');
+  try {
+    const { cargarPlaneador } = await import('../herramienta/planeador.js?v=planeador-1');
+    await cargarPlaneador(destinoPlaneador, accesoConfirmado.uid, control.signal);
+    if (cargaPlaneador !== control) return;
+    accesoPlaneador.hidden = true;
+    destinoPlaneador.hidden = false;
+  } catch {
+    if (cargaPlaneador === control) {
+      mostrarAccesoPlaneador('No pudimos abrir el planeador. Intenta nuevamente.', { reintentar: true });
+    }
+  } finally {
+    clearTimeout(limite);
+    if (cargaPlaneador === control) cargaPlaneador = null;
+  }
+}
+
+reintentarPlaneador.addEventListener('click', () => {
+  if (accesoConfirmado) void abrirPlaneador();
+  else void actualizarContenido(sesion);
+});
+
 export async function actualizarContenido(usuario) {
-  if (sesion !== usuario) cerrarVisor();
+  if (sesion !== usuario) {
+    cerrarVisor();
+    accesoConfirmado = null;
+    cargaPlaneador?.abort();
+    cargaPlaneador = null;
+    destinoPlaneador.replaceChildren();
+  }
   sesion = usuario;
   consulta?.abort();
   consulta = null;
 
   if (!usuario || usuario.emailVerified === false) {
+    mostrarAccesoPlaneador(usuario ? 'Verifica tu correo en Mi cuenta para acceder al planeador.' :
+      'Inicia sesión con el correo que usaste al comprar el curso.', { entrar: true });
     for (const vista of vistasRecursos) {
       const mensaje = usuario ? 'Verifica tu correo en Cuenta para abrir los recursos.' :
         'Inicia sesión con el correo de tu inscripción para abrir los recursos.';
@@ -94,11 +144,17 @@ export async function actualizarContenido(usuario) {
   const control = new AbortController();
   consulta = control;
   const limite = setTimeout(() => control.abort(), 12000);
+  if (!accesoConfirmado) mostrarAccesoPlaneador('Comprobando tu inscripción…');
   for (const vista of vistasRecursos) pintarRecursos(vista, { mensaje: 'Cargando tu contenido…' });
   try {
     const respuesta = await solicitar(usuario, 'contenido', control.signal);
     if (consulta !== control) return;
     if (respuesta.status === 401 || respuesta.status === 403) {
+      accesoConfirmado = null;
+      cargaPlaneador?.abort();
+      cargaPlaneador = null;
+      destinoPlaneador.replaceChildren();
+      mostrarAccesoPlaneador('El planeador completo está disponible con una inscripción confirmada.', { entrar: true });
       for (const vista of vistasRecursos) {
         pintarRecursos(vista, {
           mensaje: 'Consulta tu inscripción en Cuenta para acceder a los recursos.',
@@ -108,6 +164,8 @@ export async function actualizarContenido(usuario) {
       return;
     }
     if (!respuesta.ok) throw new Error('contenido no disponible');
+    accesoConfirmado = usuario;
+    void abrirPlaneador();
     const contenido = await respuesta.json();
     if (consulta !== control) return;
     for (const vista of vistasRecursos) {
@@ -122,6 +180,7 @@ export async function actualizarContenido(usuario) {
     }
   } catch {
     if (consulta !== control) return;
+    if (!accesoConfirmado) mostrarAccesoPlaneador('No pudimos comprobar tu inscripción.', { reintentar: true });
     for (const vista of vistasRecursos) {
       pintarRecursos(vista, { mensaje: 'No pudimos cargar el contenido. Intenta nuevamente.', reintentar: true });
     }
@@ -328,16 +387,17 @@ function mostrar(enfocar = false) {
     void prepararCuenta(document.querySelector('[data-cuenta]'), (usuario) => {
       if (usuarioCuenta && !usuario) usuarioPago = null;
       usuarioCuenta = usuario;
-      return actualizarContenido(usuarioPago || usuarioCuenta);
+      return actualizarContenido(usuarioCuenta || usuarioPago);
     });
   }
+  void abrirPlaneador();
   if (enfocar && id !== 'contenido') document.getElementById(vistaActiva).querySelector('h1').focus();
 }
 
 mostrar();
 void iniciarRegreso((usuario) => {
   usuarioPago = usuario;
-  return actualizarContenido(usuarioPago || usuarioCuenta);
+  return actualizarContenido(usuarioCuenta || usuarioPago);
 });
 window.addEventListener('hashchange', () => {
   cerrarVisor();

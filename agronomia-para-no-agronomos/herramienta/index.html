@@ -5,27 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#064b29">
   <meta name="description" content="Calcula cuántas plantas caben en un lote y estima sus costos de cultivo.">
+  <meta name="robots" content="noindex">
   <title>Planeador de cultivo · Agrotec América</title>
   <link rel="icon" href="../assets/logo-agrotec.webp">
-  <link rel="stylesheet" href="./planeador.css?v=1">
-  <script src="./planeador.js?v=1" defer></script>
+  <link rel="stylesheet" href="./planeador.css?v=planeador-1">
+  <script type="module" src="./demo.js?v=planeador-1"></script>
 </head>
-<body>
+<body class="demo-cultivo">
   <a class="salto" href="#planeador">Saltar al planeador</a>
-  <header class="barra">
+  <header class="barra" data-barra-demo>
     <div class="contenedor barra__contenido">
       <a class="marca" href="../" aria-label="Página de Agronomía para no agrónomos">
         <img src="../assets/logo-agrotec.webp" width="480" height="192" alt="">
         <span>Agrotec América</span>
       </a>
-      <a class="volver" href="../aula/#herramienta"><span aria-hidden="true">←</span> Volver al aula</a>
+      <a class="volver" href="../#herramienta"><span aria-hidden="true">←</span> Volver al curso</a>
     </div>
   </header>
 
   <main class="contenedor" id="planeador" tabindex="-1">
     <header class="portada">
       <div>
-        <p>Agronomía para no agrónomos</p>
+        <p>Demo · Agronomía para no agrónomos</p>
         <h1>Planeador de cultivo</h1>
         <p>Calcula cuántas plantas caben en tu lote y estima cuánto invertir antes de sembrar.</p>
       </div>
@@ -33,10 +34,22 @@
 
     <noscript><p>Activa JavaScript para usar el planeador.</p></noscript>
 
+    <div class="demo-cultivo__reloj" data-reloj-demo hidden><strong>Modo demo</strong><time data-tiempo-demo></time></div>
+    <section class="demo-cultivo__fin" data-fin-demo hidden>
+      <h2 tabindex="-1">Terminó tu demo</h2>
+      <p>Con tu inscripción podrás usar el planeador en el aula, estimar la cosecha y descargar tu plan.</p>
+      <div>
+        <a href="../#inscripcion" target="_top" data-ir-inscripcion>Ver inscripción</a>
+        <a href="../aula/#herramienta" target="_top">Ya compré</a>
+      </div>
+    </section>
+
+    <div class="planeador" data-planeador data-demo>
     <div class="acciones">
       <button type="button" data-ejemplo>Usar ejemplo</button>
       <button type="button" data-limpiar>Limpiar datos</button>
-      <a href="#resultados">Ver resultados <span aria-hidden="true">↓</span></a>
+      <button type="button" data-ver-resultados>Ver resultados <span aria-hidden="true">↓</span></button>
+      <button type="button" class="planeador__exportar" data-exportar data-version-completa>Descargar CSV</button>
       <span data-estado role="status"></span>
     </div>
 
@@ -86,7 +99,7 @@
           <p data-error-costos class="error" hidden>Revisa los importes marcados. Usa cero o una cantidad positiva.</p>
         </section>
 
-        <section class="tarjeta" aria-labelledby="titulo-cosecha">
+        <section class="tarjeta" aria-labelledby="titulo-cosecha" data-version-completa>
           <h2 id="titulo-cosecha">Proyección de cosecha</h2>
           <p id="ayuda-cosecha">Opcional. Agrega tu rendimiento esperado y el precio de venta por kilogramo.</p>
           <div class="campos">
@@ -121,13 +134,16 @@
           <dl>
             <div><dt>Inversión del ciclo</dt><dd><output for="semilla preparacion insumos mano" data-resultado="inversion">—</output></dd></div>
             <div><dt>Costo por planta</dt><dd><output for="semilla preparacion insumos mano" data-resultado="costoPlanta">—</output></dd></div>
-            <div><dt>Cosecha estimada</dt><dd><output for="rendimiento" data-resultado="cosecha">—</output></dd></div>
-            <div><dt>Ingreso estimado</dt><dd><output for="rendimiento precio" data-resultado="ingreso">—</output></dd></div>
-            <div class="balance__saldo"><dt>Saldo estimado</dt><dd><output for="semilla preparacion insumos mano rendimiento precio" data-resultado="saldo">—</output></dd></div>
+            <div data-version-completa><dt>Cosecha estimada</dt><dd><output for="rendimiento" data-resultado="cosecha">—</output></dd></div>
+            <div data-version-completa><dt>Costo de producción por kilo</dt><dd><output for="semilla preparacion insumos mano rendimiento" data-resultado="costoKilo">—</output></dd></div>
+            <div data-version-completa><dt>Ingreso estimado</dt><dd><output for="rendimiento precio" data-resultado="ingreso">—</output></dd></div>
+            <div class="balance__saldo" data-version-completa><dt>Saldo estimado</dt><dd><output for="semilla preparacion insumos mano rendimiento precio" data-resultado="saldo">—</output></dd></div>
           </dl>
-          <p>La proyección supone que vendes toda la cosecha al precio indicado y considera solo los costos que ingresaste.</p>
+          <p data-version-completa>La proyección supone que vendes toda la cosecha al precio indicado y considera solo los costos que ingresaste.</p>
+          <p data-solo-demo>El cálculo de cosecha, el costo por kilo y la descarga del plan están disponibles en el aula.</p>
         </article>
       </section>
+    </div>
     </div>
   </main>
 </body>

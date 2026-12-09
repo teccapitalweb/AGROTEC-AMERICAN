@@ -96,9 +96,11 @@ test("keeps the shared course sections and a single partner carousel", async () 
   assert.doesNotMatch(html + js + carousel, /Pausar carrusel|Reanudar carrusel|data-carousel-pause/);
 });
 
-test("identifies sibling reviews and sizes the certificate without distortion", () => {
-  assert.match(html, /Reseñas de <em>Sinergia Agrícola<\/em>/);
-  assert.match(html, /Opiniones sobre los cursos de nuestra consultora hermana/);
+test("offers the cultivation planner instead of reviews and preserves the certificate layout", () => {
+  assert.doesNotMatch(html, /course-reviews|Reseñas de <em>Sinergia Agrícola/);
+  assert.match(html, /href="\.\/herramienta\/" data-abrir-demo/);
+  assert.match(html, /<dialog class="tool-dialog" data-demo-dialog/);
+  assert.doesNotMatch(html, /<iframe[^>]*data-demo-frame[^>]*\ssrc=/);
   assert.match(html, /\.\/assets\/icono-curso\.webp/);
   assert.match(css, /\.certificate-preview img\s*\{[^}]*width:\s*100%[^}]*height:\s*auto/);
 });
