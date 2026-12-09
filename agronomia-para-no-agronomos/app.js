@@ -31,6 +31,13 @@
       node.hidden = !showReference;
       if (showReference) node.textContent = formatMinor(referenceAmountMinor);
     });
+    const offerLabel = document.querySelector("[data-course-offer-label]");
+    const saving = document.querySelector("[data-offer-saving]");
+    if (offerLabel) offerLabel.textContent = showReference ? "Oferta del curso" : "Inscripción en línea";
+    if (saving) {
+      saving.hidden = !showReference;
+      if (showReference) saving.querySelector("[data-saving-price]").textContent = formatMinor(referenceAmountMinor - currentAmountMinor);
+    }
   }
 
   async function refreshPrices() {
@@ -251,22 +258,13 @@
     clone.setAttribute("aria-hidden", "true");
     track.append(clone);
     const scroller = carousel.querySelector(".proof-strip__scroller");
-    const pause = carousel.querySelector("[data-carousel-pause]");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () => {
-      const moving = !motion.matches && pause.getAttribute("aria-pressed") !== "true";
+      const moving = !motion.matches;
       carousel.classList.toggle("is-moving", moving);
-      pause.hidden = motion.matches;
       clone.hidden = !moving;
       if (moving) scroller.scrollLeft = 0;
     };
-    pause.setAttribute("aria-pressed", "false");
-    pause.addEventListener("click", () => {
-      const paused = pause.getAttribute("aria-pressed") !== "true";
-      pause.setAttribute("aria-pressed", String(paused));
-      pause.textContent = paused ? "Reanudar carrusel" : "Pausar carrusel";
-      updateMotion();
-    });
     motion.addEventListener("change", updateMotion);
     updateMotion();
   }
@@ -290,13 +288,15 @@
 
   const hero = document.querySelector("[data-hero]");
   const pricing = document.querySelector("[data-pricing]");
+  const certificate = document.getElementById("certificado");
   const mobileBuy = document.querySelector("[data-mobile-buy]");
   let heroVisible = true;
   let pricingVisible = false;
+  let certificateVisible = false;
 
   function updateMobileBuy() {
     if (!mobileBuy) return;
-    const shouldShow = window.matchMedia("(max-width: 560px)").matches && !heroVisible && !pricingVisible;
+    const shouldShow = window.matchMedia("(max-width: 560px)").matches && !heroVisible && !pricingVisible && !certificateVisible;
     mobileBuy.hidden = !shouldShow;
     requestAnimationFrame(() => mobileBuy.classList.toggle("is-visible", shouldShow));
   }
@@ -310,6 +310,10 @@
       pricingVisible = entries[0].isIntersecting;
       updateMobileBuy();
     }, { threshold: 0.08 }).observe(pricing);
+    if (certificate) new IntersectionObserver(([entry]) => {
+      certificateVisible = entry.isIntersecting;
+      updateMobileBuy();
+    }, { threshold: 0.08 }).observe(certificate);
   }
   window.addEventListener("resize", updateMobileBuy, { passive: true });
   updateMobileBuy();

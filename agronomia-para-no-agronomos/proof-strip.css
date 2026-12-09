@@ -58,20 +58,6 @@
 }
 @keyframes logo-carousel { to { transform: translateX(-50%); } }
 
-.proof-strip__pause {
-  margin: 7px 0 0;
-  min-height: 30px;
-  padding: 4px 8px;
-  border: 0;
-  color: var(--pine);
-  background: transparent;
-  font: 700 .78rem/1.2 "Hanken", sans-serif;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-.proof-strip__pause[hidden] { display: none; }
-
 @media (prefers-reduced-motion: reduce) {
   .proof-strip.is-moving .proof-strip__track { animation: none; }
 }

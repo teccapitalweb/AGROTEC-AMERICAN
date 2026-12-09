@@ -85,6 +85,8 @@
       button.disabled = busy;
       const label = button.querySelector("[data-buy-label]");
       if (label) label.textContent = busy ? "Abriendo Stripe…" : "Inscribirme";
+      const amount = button.querySelector("[data-buy-amount]");
+      if (amount) amount.hidden = busy;
     }
   }
 
@@ -114,15 +116,30 @@
   }
 
   for (const button of controls) button.addEventListener("click", enroll);
-  window.addEventListener("pageshow", (event) => { if (event.persisted) setBusy(false); });
-
   const places = document.querySelector("[data-enrollment-places]");
-  if (api && places) {
-    request("status").then((status) => {
-      if (!status.enabled || !Number.isSafeInteger(status.availablePlaces) || status.availablePlaces < 0) return;
+  async function refreshPlaces() {
+    if (!places) return;
+    if (!api) {
+      places.textContent = "Inscripción cerrada";
+      return;
+    }
+    try {
+      const status = await request("status").catch(() => request("status"));
       const count = status.availablePlaces;
-      places.textContent = count === 0 ? "Cupo completo" : count === 1 ? "1 lugar disponible" : count + " lugares disponibles";
-      places.hidden = false;
-    }).catch(() => {});
+      if (!status.enabled) places.textContent = "Inscripción cerrada";
+      else if (!Number.isSafeInteger(count) || count < 0) places.textContent = "Disponibilidad por confirmar";
+      else if (count === 0) places.textContent = "Cupo completo";
+      else places.textContent = count === 1 ? "Solo queda 1 cupo" : "Solo quedan " + count + " cupos";
+    } catch {
+      places.textContent = "Disponibilidad por confirmar";
+    }
   }
+
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    setBusy(false);
+    refreshPlaces();
+  });
+  window.addEventListener("online", refreshPlaces);
+  refreshPlaces();
 })();

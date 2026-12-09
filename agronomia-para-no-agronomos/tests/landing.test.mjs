@@ -23,6 +23,9 @@ test("opens Stripe directly and retains the attempt used by the aula", async () 
   assert.match(config, /checkout:[\s\S]*?enabled:\s*true/);
   const enrollment = await readFile(new URL("inscripcion.js", root), "utf8");
   assert.match(enrollment, /request\("status"\)/);
+  assert.match(enrollment, /count === 1 \? "Solo queda 1 cupo" : "Solo quedan " \+ count \+ " cupos"/);
+  assert.match(html, /data-course-offer-label>Oferta del curso/);
+  assert.match(html, /data-offer-saving hidden>Ahorras/);
   assert.match(enrollment, /request\("checkout", \{ attemptId \}\)/);
   assert.match(enrollment, /remember\(storageKey, \{ url: url.href, deadline: .*?, attemptId \}\)/);
   assert.match(enrollment, /location\.assign\(url\.href\)/);
@@ -90,6 +93,14 @@ test("keeps the shared course sections and a single partner carousel", async () 
   const carousel = await readFile(new URL("proof-strip.css", root), "utf8");
   assert.match(carousel, /@keyframes logo-carousel/);
   assert.match(carousel, /prefers-reduced-motion/);
+  assert.doesNotMatch(html + js + carousel, /Pausar carrusel|Reanudar carrusel|data-carousel-pause/);
+});
+
+test("identifies sibling reviews and sizes the certificate without distortion", () => {
+  assert.match(html, /Reseñas de <em>Sinergia Agrícola<\/em>/);
+  assert.match(html, /Opiniones sobre los cursos de nuestra consultora hermana/);
+  assert.match(html, /\.\/assets\/icono-curso\.webp/);
+  assert.match(css, /\.certificate-preview img\s*\{[^}]*width:\s*100%[^}]*height:\s*auto/);
 });
 
 test("does not advertise a purchasable schema offer while checkout is inactive", () => {
