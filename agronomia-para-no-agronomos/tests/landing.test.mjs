@@ -51,7 +51,7 @@ test("ships the five official modules closed by default", () => {
 test("includes responsive and reduced-motion safeguards", () => {
   assert.match(css, /@media \(max-width: 560px\)/);
   assert.match(css, /@media \(max-width: 360px\)/);
-  assert.match(css, /\.hero__visual\s*\{[\s\S]*?aspect-ratio:\s*16\s*\/\s*10/);
+  assert.match(css, /\.hero__visual\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/);
   assert.match(css, /\.course-facts__list\s*\{[^}]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /width=device-width, initial-scale=1/);
@@ -69,12 +69,12 @@ test("keeps Irene's portrait only in the instructor section", () => {
   assert.match(instructorMarkup, /<img[^>]+src="\.\/assets\/irene-garcia\.png"/);
 });
 
-test("reserves the hero for the future promotional video without embedding a fake player", () => {
-  assert.match(html, /data-video-placeholder/);
-  assert.match(html, /Video promocional/i);
-  assert.match(html, /Próximamente/i);
-  assert.doesNotMatch(html, /<iframe\b|<video\b/i);
-  assert.doesNotMatch(html, /(?:youtube(?:-nocookie)?\.com|youtu\.be|vimeo\.com)/i);
+test("embeds the local promotional video with controls and a poster", () => {
+  assert.match(html, /<figure class="hero__visual">\s*<video controls playsinline preload="none"/);
+  assert.match(html, /poster="\.\/assets\/video-promocional\.webp"/);
+  assert.match(html, /<source src="\.\/assets\/video-promocional\.mp4" type="video\/mp4"/);
+  assert.ok(existsSync(new URL("assets/video-promocional.webp", root)));
+  assert.ok(existsSync(new URL("assets/video-promocional.mp4", root)));
 });
 
 test("does not advertise a purchasable schema offer while checkout is inactive", () => {

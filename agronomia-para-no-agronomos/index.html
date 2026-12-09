@@ -26,7 +26,7 @@
     </script>
     <link rel="preload" href="./assets/fonts/hanken-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=aula-2" />
+    <link rel="stylesheet" href="./styles.css?v=video-promocional" />
     <link rel="stylesheet" href="./inscripcion.css?v=1" />
     <link rel="stylesheet" href="./proof-strip.css?v=1" />
     <script type="application/ld+json">
@@ -89,9 +89,11 @@
             <span data-enrollment-places>15 lugares</span>
             <span data-enrollment-status>Inscripciones en preparación</span>
           </div>
-          <figure class="hero__visual" data-video-placeholder>
-            <img src="./assets/campo-hero.webp" alt="Cultivos y surcos en campo agrícola" fetchpriority="high" />
-            <figcaption><strong>Video promocional</strong><span>Próximamente</span></figcaption>
+          <figure class="hero__visual">
+            <video controls playsinline preload="none" poster="./assets/video-promocional.webp"
+                   aria-label="Video promocional de Agronomía para no agrónomos">
+              <source src="./assets/video-promocional.mp4" type="video/mp4" />
+            </video>
           </figure>
           <div class="hero__copy reveal">
             <h1 id="hero-title">Agronomía para <em>no agrónomos</em></h1>
