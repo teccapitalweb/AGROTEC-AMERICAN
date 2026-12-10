@@ -124,7 +124,7 @@ export async function iniciarRegreso(onUsuario) {
         return;
       }
       if (respuesta.ok) {
-        const { estado, token, vence, compra } = await respuesta.json();
+        const { estado, token, vence, compra, espera } = await respuesta.json();
         if (estado === 'confirmado' && typeof token === 'string'
             && token.startsWith('ag1.') && Date.parse(vence) > Date.now()) {
           guardar(PASE, { token, vence });
@@ -141,6 +141,14 @@ export async function iniciarRegreso(onUsuario) {
           confeti();
           // La persona ya está dentro: la medición va al final y nunca detiene el acceso.
           medirCompra(compra);
+          return;
+        }
+        // Una ficha de OXXO se paga en la tienda: la confirmación llega después, no en este momento.
+        if (estado === 'pendiente' && espera === 'ficha') {
+          texto.textContent = 'Tu ficha de OXXO está lista. Cuando la pagues en la tienda, tu inscripción se confirma sola; puede tardar hasta un día hábil. Después entra desde Mi cuenta con el correo que usaste al pagar.';
+          accion.hidden = false;
+          // El aula abre en su inicio, debajo de este aviso: se trae a la vista para que no pase inadvertido.
+          aviso.scrollIntoView({ block: 'center' });
           return;
         }
       }

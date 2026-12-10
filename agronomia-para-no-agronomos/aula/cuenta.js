@@ -1,4 +1,4 @@
-import { cerrarAccesoTemporal } from './pago.js?v=2';
+import { cerrarAccesoTemporal } from './pago.js?v=3';
 
 const API_ACCESO = 'https://api.agrotecamerican.com/agronomia/acceso';
 const URL_CUENTA = 'https://agrotecamerican.com/agronomia-para-no-agronomos/aula/#cuenta';

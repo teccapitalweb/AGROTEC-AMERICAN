@@ -27,7 +27,7 @@
     <link rel="preload" href="./assets/fonts/hanken-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/video-promocional.webp" as="image" fetchpriority="high" />
-    <link rel="stylesheet" href="./styles.css?v=planeador-1" />
+    <link rel="stylesheet" href="./styles.css?v=pago-1" />
     <link rel="stylesheet" href="./proof-strip.css?v=oferta-2" />
     <script type="application/ld+json">
       {
@@ -74,7 +74,7 @@
           iniciado = true;
         }
 
-        // El pago se abre en Stripe, en otra página: el inicio de pago se mide una vez, al pulsar «Inscribirme».
+        // El inicio de pago se mide una vez, al pulsar «Inscribirme», aunque el formulario se abra varias veces.
         function checkoutIniciado() {
           if (!iniciado || checkoutMedido) return;
           try {
@@ -409,6 +409,23 @@
     </div>
 
 
+    <div class="pay-modal" data-pay-modal role="dialog" aria-modal="true" aria-labelledby="pay-modal-title" hidden>
+      <div class="pay-modal__card">
+        <header class="pay-modal__bar">
+          <h2 id="pay-modal-title">Completa tu pago</h2>
+          <button class="pay-modal__close" type="button" data-pay-close aria-label="Cerrar el pago">×</button>
+        </header>
+        <div class="pay-modal__body">
+          <p class="pay-modal__status" data-pay-status role="status">Preparando tu inscripción…</p>
+          <div class="pay-modal__error" data-pay-error hidden>
+            <p role="alert"></p>
+            <button class="button button--primary" type="button" data-pay-retry>Reintentar</button>
+          </div>
+          <div data-pay-mount></div>
+        </div>
+      </div>
+    </div>
+
     <dialog class="modal certificate-modal" data-certificate-dialog aria-labelledby="certificate-dialog-title">
       <button class="modal__close" type="button" data-close-dialog aria-label="Cerrar">×</button>
       <div class="certificate-modal__header"><p class="micro-label">Muestra anonimizada</p><h2 id="certificate-dialog-title">Certificado digital IPCIL</h2></div>
@@ -424,8 +441,9 @@
       <iframe title="Demo interactiva del planeador de cultivo" data-demo-frame></iframe>
     </dialog>
 
-    <script src="./site-config.js?v=aula-2026-2"></script>
-    <script src="./inscripcion.js?v=pixel-1"></script>
+    <script src="./site-config.js?v=pago-1"></script>
+    <script src="./visitas.js?v=1"></script>
+    <script src="./inscripcion.js?v=pago-1"></script>
     <script src="./app.js?v=oferta-2" onerror="document.documentElement.classList.remove('has-js')"></script>
     <script type="module" src="./herramienta/demo-dialog.js?v=planeador-1"></script>
   </body>

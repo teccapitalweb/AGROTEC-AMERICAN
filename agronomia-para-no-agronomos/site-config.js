@@ -27,6 +27,8 @@ window.AGROTEC_COURSE_CONFIG = Object.freeze({
   checkout: {
     enabled: true,
     apiBase: "https://api.agrotecamerican.com/agronomia",
+    // Llave pública de Stripe: identifica la cuenta que cobra y no permite mover dinero.
+    publishableKey: "pk_live_51TMAcSA7If2CqXs9NuKsM1cVT9n5agProkMR8HFiT6QTXzS0g9PtiokZ4cpT1Qo3rk9bbsrZHx9sOUbE9UEOjgGs00n1OM3Y9b",
   },
   instructor: {
     name: "Ing. Irene del Pilar García Pérez",

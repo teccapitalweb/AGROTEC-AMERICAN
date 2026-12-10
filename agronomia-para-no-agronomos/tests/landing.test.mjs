@@ -20,18 +20,130 @@ test("renders the confirmed course facts from central configuration", () => {
   assert.match(config, /access:\s*"Sin vencimiento"/);
 });
 
-test("opens Stripe directly and retains the attempt used by the aula", async () => {
+test("opens the payment inside the page and retains the attempt used by the aula", async () => {
   assert.match(config, /checkout:[\s\S]*?enabled:\s*true/);
+  assert.match(config, /publishableKey:\s*"pk_live_[A-Za-z0-9]+"/);
   const enrollment = await readFile(new URL("inscripcion.js", root), "utf8");
   assert.match(enrollment, /request\("status"\)/);
   assert.match(enrollment, /count === 1 \? "Solo queda 1 cupo" : "Solo quedan " \+ count \+ " cupos"/);
   assert.match(html, /data-course-offer-label>Oferta del curso/);
   assert.match(html, /data-offer-saving hidden>Ahorras/);
-  assert.match(enrollment, /request\("checkout", \{ attemptId \}\)/);
-  assert.match(enrollment, /remember\(storageKey, \{ url: url.href, deadline: .*?, attemptId \}\)/);
-  assert.match(enrollment, /location\.assign\(url\.href\)/);
-  assert.doesNotMatch(html + enrollment, /data-stripe-dialog|data-purchase-dialog|Continuar a Stripe|showModal\(/i);
-  assert.doesNotMatch(html + js + config, /js\.stripe\.com|sk_(?:live|test)_|whsec_/i);
+  // The server is asked for a payment that opens inside the page, never for a page of its own.
+  assert.match(enrollment, /request\("checkout", \{ attemptId, ui: "embedded", \.\.\.\(visitorId \? \{ visitorId \} : \{\}\) \}\)/);
+  assert.match(enrollment, /remember\(storageKey, \{ deadline: .*?, attemptId \}\)/);
+  assert.match(enrollment, /stripe\.createEmbeddedCheckoutPage \?\? stripe\.initEmbeddedCheckout/);
+  assert.match(enrollment, /form\.mount\(mount\)/);
+  assert.doesNotMatch(enrollment, /location\.assign|location\.href\s*=|window\.open|checkout\.stripe\.com/);
+  // Closing the form removes Stripe's form, and a slow answer never mounts on a closed form.
+  assert.match(enrollment, /function closeModal\(\) \{[\s\S]*?opening\+\+;[\s\S]*?checkout\.destroy\(\)[\s\S]*?mount\.replaceChildren\(\);/);
+  assert.match(enrollment, /if \(turn !== opening\) \{\s*form\.destroy\(\);\s*return;\s*\}/);
+
+  const modal = html.match(/<div class="pay-modal" data-pay-modal role="dialog" aria-modal="true" aria-labelledby="pay-modal-title" hidden>[\s\S]*?\r?\n    <\/div>\r?\n/)?.[0];
+  assert.ok(modal, "Missing payment form");
+  assert.match(modal, /<h2 id="pay-modal-title">Completa tu pago<\/h2>/);
+  assert.match(modal, /data-pay-close aria-label="Cerrar el pago"/);
+  assert.match(modal, /data-pay-status role="status">Preparando tu inscripción…/);
+  assert.match(modal, /data-pay-retry>Reintentar</);
+  assert.match(modal, /<div data-pay-mount><\/div>/);
+  // It is a plain layer, not a <dialog>: the bank's verification window has to appear above it.
+  assert.doesNotMatch(html + enrollment, /<dialog[^>]*data-pay|showModal\(\)/);
+  // On a phone the form takes the whole screen.
+  const phone = css.match(/@media \(max-width: 640px\) \{\s*\.pay-modal \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(phone, "Missing phone layout of the payment form");
+  assert.match(phone, /\.pay-modal__card \{[^}]*height: 100dvh;[^}]*border-radius: 0;/);
+  assert.match(phone, /\.pay-modal \{[^}]*padding: 0;/);
+  assert.match(css, /html:has\(\.pay-modal:not\(\[hidden\]\)\) \{ overflow: hidden; \}/);
+  // Stripe loads only when the payment opens, and no secret ever reaches the page.
+  assert.doesNotMatch(html + js + config, /js\.stripe\.com/);
+  assert.match(enrollment, /script\.src = "https:\/\/js\.stripe\.com\/dahlia\/stripe\.js";/);
+  assert.doesNotMatch(html + js + config + enrollment, /sk_(?:live|test)_|rk_(?:live|test)_|whsec_/i);
+});
+
+test("reports each visit of the published page to the Tec Capital panel", async () => {
+  const visits = await readFile(new URL("visitas.js", root), "utf8");
+  assert.match(html, /<script src="\.\/visitas\.js\?v=1"><\/script>\s*<script src="\.\/inscripcion\.js\?v=pago-1"><\/script>/);
+  const open = (hostname, { search = "", referrer = "", stored = null, agent = "Mozilla/5.0 (Windows NT 10.0)" } = {}) => {
+    const sent = [];
+    const listeners = {};
+    const store = new Map(stored ? [["agrotec:cursos:visitante", stored]] : []);
+    let clock = 1_000;
+    const video = { addEventListener: (name, run) => { listeners[name] = run; } };
+    const window = {
+      innerHeight: 800,
+      addEventListener: (name, run) => { listeners[name] = run; },
+    };
+    const context = {
+      window, URL, URLSearchParams,
+      location: { hostname, host: hostname, pathname: "/agronomia-para-no-agronomos/", search },
+      document: {
+        referrer, visibilityState: "visible",
+        querySelector: (selector) => (selector === ".hero video" ? video : null),
+        querySelectorAll: () => [],
+        addEventListener: (name, run) => { listeners[name] = run; },
+      },
+      navigator: { userAgent: agent, maxTouchPoints: 0 },
+      crypto: { randomUUID: () => crypto.randomUUID() },
+      localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) },
+      performance: { now: () => clock },
+      Date: { now: () => 1_800_000_000_000 + clock },
+      setInterval: () => 0,
+      fetch: (url, options) => { sent.push({ url, options, data: JSON.parse(options.body) }); return Promise.resolve(); },
+    };
+    vm.runInNewContext(visits, context);
+    return { window, sent, listeners, store, wait: (ms) => { clock += ms; } };
+  };
+
+  const page = open("agrotecamerican.com", { search: "?utm_source=fb&utm_medium=paid&utm_campaign=Agronom%C3%ADa%20dic", agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148" });
+  assert.equal(page.sent.length, 1);
+  const [first] = page.sent;
+  assert.equal(first.url, "https://tec-capital-cursos.teccapitalweb.workers.dev/visit-events");
+  assert.equal(first.options.method, "POST");
+  assert.equal(first.options.credentials, "omit");
+  assert.equal(first.options.headers["Content-Type"], "text/plain;charset=UTF-8");
+  // Exactly the fields the panel accepts: one more or one less and it rejects the visit.
+  assert.deepEqual(Object.keys(first.data), ["course", "session", "visitor", "source", "paid", "campaign", "device", "age", "visible",
+    "sections", "plays", "watched", "playAt", "forms", "formAt"]);
+  const uuid = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
+  assert.match(first.data.session, uuid);
+  assert.match(first.data.visitor, uuid);
+  assert.notEqual(first.data.session, first.data.visitor);
+  assert.deepEqual({ ...first.data, session: "", visitor: "" }, {
+    course: "agronomia", session: "", visitor: "", source: "facebook", paid: 1, campaign: "Agronomía dic", device: "phone",
+    age: 0, visible: 0, sections: {}, plays: 0, watched: 0, playAt: null, forms: 0, formAt: null,
+  });
+  assert.equal(page.store.get("agrotec:cursos:visitante"), first.data.visitor);
+  assert.equal(page.window.agVisita.visitante(), first.data.visitor);
+
+  // Playing the video and opening the payment are told at once, with running totals.
+  page.wait(4_000);
+  page.listeners.play();
+  page.wait(6_000);
+  page.listeners.pause();
+  page.wait(2_000);
+  page.window.agVisita.pagoAbierto();
+  page.wait(3_000);
+  page.window.agVisita.pagoCerrado();
+  page.listeners.pagehide();
+  const last = page.sent.at(-1).data;
+  assert.equal(last.session, first.data.session);
+  assert.deepEqual([last.plays, last.playAt, last.watched, last.forms, last.formAt], [1, 4_000, 6_000, 1, 12_000]);
+  assert.equal(last.visible, 15_000);
+  assert.deepEqual(last.sections, { pago: 3_000 });
+  assert.ok(new TextEncoder().encode(JSON.stringify(last)).length < 2048);
+
+  // A returning visitor keeps the same anonymous id and starts a new visit.
+  const back = open("www.agrotecamerican.com", { stored: first.data.visitor, referrer: "https://www.google.com/" });
+  assert.equal(back.sent[0].data.visitor, first.data.visitor);
+  assert.notEqual(back.sent[0].data.session, first.data.session);
+  assert.deepEqual([back.sent[0].data.source, back.sent[0].data.paid, back.sent[0].data.device], ["google", 0, "desktop"]);
+
+  // A local or preview copy reports nothing and leaves nothing in the browser.
+  for (const hostname of ["localhost", "127.0.0.1", "teccapitalweb.github.io"]) {
+    const copy = open(hostname);
+    assert.equal(copy.sent.length, 0, hostname);
+    assert.equal(copy.store.size, 0, hostname);
+    assert.equal(copy.window.agVisita, undefined, hostname);
+  }
 });
 
 test("contains no visit-based or fake urgency mechanism", () => {
@@ -168,8 +280,8 @@ test("measures the course with the Meta pixel only on the published page", async
   }
 
   const enrollment = await readFile(new URL("inscripcion.js", root), "utf8");
-  assert.match(enrollment, /window\.agPx\?\.checkoutIniciado\(\);\s*await openStripe\(\);/);
-  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pixel-1"><\/script>/);
+  assert.match(enrollment, /window\.agPx\?\.checkoutIniciado\(\);\s*window\.agVisita\?\.pagoAbierto\(\);\s*showModal\(event\.currentTarget\);\s*await loadPayment\(\);/);
+  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pago-1"><\/script>/);
   // The purchase is confirmed in the aula, which reports it: the landing does not.
   assert.doesNotMatch(block[1], /Purchase/);
 });
@@ -183,4 +295,16 @@ test("the privacy notice declares the Meta pixel the course page loads", async (
   // The aula reports confirmed purchases, so the notice has to say so.
   assert.match(notice, /las visitas, los inicios de pago y las compras/);
   assert.match(notice, /la compra se confirmó y su importe/);
+});
+
+test("the privacy notice declares the payment form and the visit statistics of the course page", async () => {
+  const notice = await readFile(new URL("../privacidad.html", root), "utf8");
+  assert.match(notice, /Versión 1\.3/);
+  assert.match(notice, /<strong>Stripe<\/strong> — En las páginas de nuestros cursos, para mostrar el formulario de pago dentro de la misma página/);
+  assert.match(notice, /con tarjeta o en OXXO/);
+  assert.match(notice, /<strong>Estadísticas de visita<\/strong>/);
+  assert.match(notice, /<strong>Tec Capital Web<\/strong>/);
+  assert.match(notice, /un identificador al azar, que no contiene tu nombre ni tu correo/);
+  assert.match(notice, /tu dirección IP no se conserva/);
+  assert.match(notice, /ese identificador se relaciona con tu inscripción/);
 });
