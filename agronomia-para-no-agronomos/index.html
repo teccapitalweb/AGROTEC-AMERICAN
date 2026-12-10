@@ -49,6 +49,48 @@
         "inLanguage": "es-MX"
       }
     </script>
+    <!-- pixel-cursos:inicio -->
+    <script>
+      (() => {
+        const pixelId = "2380050672518265";
+        const slug = "agronomia-para-no-agronomos";
+        // Solo la página publicada mide: una copia local o de prueba no envía nada a Meta.
+        if (!["agrotecamerican.com", "www.agrotecamerican.com"].includes(location.hostname)) return;
+        if (!location.pathname.split("/").includes(slug)) return;
+        const datosCurso = { content_name: slug, content_ids: [slug], content_type: "product" };
+        let iniciado = false;
+        let checkoutMedido = false;
+
+        function iniciar() {
+          if (iniciado) return;
+          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+          n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+          (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+          window.fbq("init", pixelId);
+          window.fbq("track", "PageView");
+          window.fbq("track", "ViewContent", datosCurso);
+          iniciado = true;
+        }
+
+        // El pago se abre en Stripe, en otra página: el inicio de pago se mide una vez, al pulsar «Inscribirme».
+        function checkoutIniciado() {
+          if (!iniciado || checkoutMedido) return;
+          try {
+            const precio = document.querySelector("[data-current-price]")?.textContent;
+            const value = Number(precio?.replace(/[^\d.]/g, ""));
+            const currency = window.AGROTEC_COURSE_CONFIG?.pricing?.currency || "MXN";
+            window.fbq("track", "InitiateCheckout", { ...datosCurso, ...(value > 0 ? { value, currency } : {}) });
+            checkoutMedido = true;
+          } catch (_) {}
+        }
+
+        window.agPx = { iniciar() { try { iniciar(); } catch (_) {} }, checkoutIniciado };
+        window.agPx.iniciar();
+      })();
+    </script>
+    <!-- pixel-cursos:fin -->
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -383,7 +425,7 @@
     </dialog>
 
     <script src="./site-config.js?v=aula-2026-2"></script>
-    <script src="./inscripcion.js?v=oferta-2"></script>
+    <script src="./inscripcion.js?v=pixel-1"></script>
     <script src="./app.js?v=oferta-2" onerror="document.documentElement.classList.remove('has-js')"></script>
     <script type="module" src="./herramienta/demo-dialog.js?v=planeador-1"></script>
   </body>
