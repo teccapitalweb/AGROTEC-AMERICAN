@@ -173,3 +173,11 @@ test("measures the course with the Meta pixel only on the published page", async
   // The purchase is confirmed in the aula, with no amount: the landing does not report one.
   assert.doesNotMatch(block[1], /Purchase/);
 });
+
+test("the privacy notice declares the Meta pixel the course page loads", async () => {
+  const notice = await readFile(new URL("../privacidad.html", root), "utf8");
+  assert.match(html, /<a href="\.\.\/privacidad\.html">Aviso de privacidad<\/a>/);
+  assert.match(notice, /<strong>Píxel de Meta<\/strong>/);
+  assert.match(notice, /<strong>Meta Platforms<\/strong>/);
+  assert.doesNotMatch(notice, /No utilizamos cookies de rastreo publicitario/);
+});
