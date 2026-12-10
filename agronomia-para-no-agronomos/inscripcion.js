@@ -101,7 +101,8 @@
     }
     const lifetime = Date.parse(result.expiresAt) - Date.parse(result.serverTime);
     const remaining = lifetime - (performance.now() - started);
-    if (typeof result.clientSecret !== "string" || !/^cs_[A-Za-z0-9_]{8,600}$/.test(result.clientSecret) ||
+    // Stripe's key for the form is opaque (it carries characters such as %): only its start and size are checked.
+    if (typeof result.clientSecret !== "string" || !/^cs_(?:live|test)_[\x21-\x7e]{8,2000}$/.test(result.clientSecret) ||
         !Number.isFinite(remaining) || remaining <= 0 || lifetime > 3_605_000) {
       throw new Error("Respuesta de pago inválida.");
     }

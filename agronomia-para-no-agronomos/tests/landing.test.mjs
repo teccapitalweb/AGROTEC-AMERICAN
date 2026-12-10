@@ -31,6 +31,15 @@ test("opens the payment inside the page and retains the attempt used by the aula
   // The server is asked for a payment that opens inside the page, never for a page of its own.
   assert.match(enrollment, /request\("checkout", \{ attemptId, ui: "embedded", \.\.\.\(visitorId \? \{ visitorId \} : \{\}\) \}\)/);
   assert.match(enrollment, /remember\(storageKey, \{ deadline: .*?, attemptId \}\)/);
+  // Stripe's key for the form is opaque: the real ones carry % among letters and digits.
+  const accepted = enrollment.match(/!(\/\^cs_.+?\$\/)\.test\(result\.clientSecret\)/)?.[1];
+  assert.ok(accepted, "Missing the check of the key of the payment form");
+  const key = new RegExp(accepted.slice(1, -1));
+  assert.ok(key.test("cs_live_a1B2c3D4e5_secret_fidwbEhqYWAnPydgaGdgYWFgYScpJ2lkfGpwcVF8dWAnPyd2bGtiaWBabHFgaCcpJ3dgYWx3YGZxSmtGamh1aWBxbGprJz8nZGlyZHx2J3gl%2F%3D"));
+  assert.ok(key.test("cs_test_a1B2c3D4e5_secret_abc123"));
+  for (const wrong of ["", "pi_live_a1B2c3D4e5_secret_abc", "cs_live_", "cs_live_a1B2c3D4 e5_secret", "cs_live_a1B2c3D4\ne5_secret", "https://checkout.stripe.com/c/pay/cs_live_a1B2c3D4"]) {
+    assert.equal(key.test(wrong), false, wrong);
+  }
   assert.match(enrollment, /stripe\.createEmbeddedCheckoutPage \?\? stripe\.initEmbeddedCheckout/);
   assert.match(enrollment, /form\.mount\(mount\)/);
   assert.doesNotMatch(enrollment, /location\.assign|location\.href\s*=|window\.open|checkout\.stripe\.com/);
@@ -61,7 +70,7 @@ test("opens the payment inside the page and retains the attempt used by the aula
 
 test("reports each visit of the published page to the Tec Capital panel", async () => {
   const visits = await readFile(new URL("visitas.js", root), "utf8");
-  assert.match(html, /<script src="\.\/visitas\.js\?v=1"><\/script>\s*<script src="\.\/inscripcion\.js\?v=pago-1"><\/script>/);
+  assert.match(html, /<script src="\.\/visitas\.js\?v=1"><\/script>\s*<script src="\.\/inscripcion\.js\?v=pago-2"><\/script>/);
   const open = (hostname, { search = "", referrer = "", stored = null, agent = "Mozilla/5.0 (Windows NT 10.0)" } = {}) => {
     const sent = [];
     const listeners = {};
@@ -281,7 +290,7 @@ test("measures the course with the Meta pixel only on the published page", async
 
   const enrollment = await readFile(new URL("inscripcion.js", root), "utf8");
   assert.match(enrollment, /window\.agPx\?\.checkoutIniciado\(\);\s*window\.agVisita\?\.pagoAbierto\(\);\s*showModal\(event\.currentTarget\);\s*await loadPayment\(\);/);
-  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pago-1"><\/script>/);
+  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pago-2"><\/script>/);
   // The purchase is confirmed in the aula, which reports it: the landing does not.
   assert.doesNotMatch(block[1], /Purchase/);
 });
