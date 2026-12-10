@@ -1,3 +1,5 @@
+import { medirCompra } from './compra-pixel.js?v=1';
+
 const API_PAGO = 'https://api.agrotecamerican.com/agronomia/pago';
 const CHECKOUT = 'agrotec-agronomia-checkout';
 const TRANSITO = CHECKOUT + '-regreso';
@@ -122,7 +124,7 @@ export async function iniciarRegreso(onUsuario) {
         return;
       }
       if (respuesta.ok) {
-        const { estado, token, vence } = await respuesta.json();
+        const { estado, token, vence, compra } = await respuesta.json();
         if (estado === 'confirmado' && typeof token === 'string'
             && token.startsWith('ag1.') && Date.parse(vence) > Date.now()) {
           guardar(PASE, { token, vence });
@@ -137,6 +139,8 @@ export async function iniciarRegreso(onUsuario) {
           accion.textContent = 'Ver clases';
           accion.hidden = false;
           confeti();
+          // La persona ya está dentro: la medición va al final y nunca detiene el acceso.
+          medirCompra(compra);
           return;
         }
       }

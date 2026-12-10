@@ -1,5 +1,5 @@
-import { prepararCuenta } from './cuenta.js?v=contenido-1';
-import { iniciarRegreso } from './pago.js?v=1';
+import { prepararCuenta } from './cuenta.js?v=contenido-2';
+import { iniciarRegreso } from './pago.js?v=2';
 import { prepararSurco } from './surco.js?v=campus-1';
 
 const api = 'https://api.agrotecamerican.com/agronomia/';
