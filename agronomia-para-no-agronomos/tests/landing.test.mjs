@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import vm from "node:vm";
 
 const root = new URL("../", import.meta.url);
 const [html, css, js, config] = await Promise.all([
@@ -124,4 +125,51 @@ test("all local images and fonts referenced by the page exist", () => {
     ...[...js.matchAll(/"\.\/(assets\/[^"]+)"/g)].map((match) => match[1]),
   ]);
   assetRefs.forEach((asset) => assert.ok(existsSync(new URL(asset, root)), `Missing ${asset}`));
+});
+
+test("measures the course with the Meta pixel only on the published page", async () => {
+  const block = html.match(/<!-- pixel-cursos:inicio -->\s*<script>([\s\S]*?)<\/script>\s*<!-- pixel-cursos:fin -->/);
+  assert.ok(block, "Missing pixel block");
+  const visit = (hostname, pathname = "/agronomia-para-no-agronomos/", price = "$1,050") => {
+    const scripts = [];
+    const window = { AGROTEC_COURSE_CONFIG: { pricing: { currency: "MXN" } } };
+    const document = {
+      createElement: () => ({}),
+      getElementsByTagName: () => [{ parentNode: { insertBefore: (node) => scripts.push(node) } }],
+      querySelector: (selector) => (selector === "[data-current-price]" && price ? { textContent: price } : null),
+    };
+    vm.runInNewContext(block[1], { window, document, location: { hostname, pathname } });
+    const events = () => JSON.parse(JSON.stringify(Array.from(window.fbq?.queue ?? [], (call) => Array.from(call))));
+    return { window, scripts, events };
+  };
+  const course = { content_name: "agronomia-para-no-agronomos", content_ids: ["agronomia-para-no-agronomos"], content_type: "product" };
+
+  for (const hostname of ["agrotecamerican.com", "www.agrotecamerican.com"]) {
+    const page = visit(hostname);
+    assert.equal(page.scripts.length, 1);
+    assert.equal(page.scripts[0].src, "https://connect.facebook.net/en_US/fbevents.js");
+    assert.equal(page.scripts[0].async, true);
+    assert.deepEqual(page.events(), [["init", "2380050672518265"], ["track", "PageView"], ["track", "ViewContent", course]]);
+    page.window.agPx.checkoutIniciado();
+    page.window.agPx.checkoutIniciado();
+    assert.deepEqual(page.events().slice(3), [["track", "InitiateCheckout", { ...course, value: 1050, currency: "MXN" }]]);
+  }
+
+  const unpriced = visit("agrotecamerican.com", "/agronomia-para-no-agronomos/index.html", "");
+  unpriced.window.agPx.checkoutIniciado();
+  assert.deepEqual(unpriced.events().at(-1), ["track", "InitiateCheckout", course]);
+
+  for (const [hostname, pathname] of [["localhost", undefined], ["127.0.0.1", undefined],
+    ["teccapitalweb.github.io", "/AGROTEC-AMERICAN/agronomia-para-no-agronomos/"], ["agrotecamerican.com", "/otra-pagina/"]]) {
+    const copy = visit(hostname, pathname);
+    assert.equal(copy.scripts.length, 0, hostname);
+    assert.equal(copy.window.fbq, undefined, hostname);
+    assert.equal(copy.window.agPx, undefined, hostname);
+  }
+
+  const enrollment = await readFile(new URL("inscripcion.js", root), "utf8");
+  assert.match(enrollment, /window\.agPx\?\.checkoutIniciado\(\);\s*await openStripe\(\);/);
+  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pixel-1"><\/script>/);
+  // The purchase is confirmed in the aula, with no amount: the landing does not report one.
+  assert.doesNotMatch(block[1], /Purchase/);
 });

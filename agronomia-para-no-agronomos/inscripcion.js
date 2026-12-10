@@ -106,6 +106,7 @@
     setBusy(true);
     try {
       if (!api) throw Object.assign(new Error(), { code: "inscripcion_no_disponible" });
+      window.agPx?.checkoutIniciado();
       await openStripe();
     } catch (error) {
       message.textContent = errors[error.code] || "No pudimos abrir Stripe. Vuelve a intentar.";
