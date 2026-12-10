@@ -9,8 +9,20 @@
   const attemptKey = storageKey + "-attempt";
   const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
   const api = config?.enabled && config.apiBase ? new URL(config.apiBase.replace(/\/$/, "") + "/", location.href) : null;
+  // El pago se completa dentro de la página, en un formulario que ocupa toda la pantalla del teléfono.
+  const modal = document.querySelector("[data-pay-modal]");
+  const mount = modal?.querySelector("[data-pay-mount]");
+  const loading = modal?.querySelector("[data-pay-status]");
+  const failure = modal?.querySelector("[data-pay-error]");
+  const closeButton = modal?.querySelector("[data-pay-close]");
   let pending = false;
   let attempt;
+  let checkout = null;
+  let opening = 0;
+  let opener = null;
+  let stripeScript = null;
+  let stripe = null;
+  let covered = [];
 
   function read(key) {
     try { return JSON.parse(sessionStorage.getItem(key)); }
@@ -42,7 +54,7 @@
     const response = await fetch(new URL(path, api), {
       cache: "no-store",
       credentials: "omit",
-      signal: AbortSignal.timeout(8_000),
+      signal: AbortSignal.timeout(body ? 20_000 : 8_000),
       ...(body ? {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       } : {}),
@@ -56,27 +68,59 @@
     return result;
   }
 
-  async function openStripe(renew = false) {
+  // Stripe solo se carga cuando alguien abre el pago: una visita que no compra no lo descarga.
+  function loadStripe() {
+    if (window.Stripe) return Promise.resolve();
+    stripeScript ??= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://js.stripe.com/dahlia/stripe.js";
+      script.onload = resolve;
+      script.onerror = () => {
+        stripeScript = null;
+        script.remove();
+        reject(new Error("Stripe no cargó."));
+      };
+      document.head.append(script);
+    });
+    return stripeScript;
+  }
+
+  async function openPayment(turn, renew = false) {
     const attemptId = checkoutAttempt(renew);
     const started = performance.now();
+    const visitorId = window.agVisita?.visitante();
     let result;
     try {
-      result = await request("checkout", { attemptId });
+      [result] = await Promise.all([
+        request("checkout", { attemptId, ui: "embedded", ...(visitorId ? { visitorId } : {}) }),
+        loadStripe(),
+      ]);
     } catch (error) {
-      if (error.code === "sesion_cerrada" && !renew) return openStripe(true);
+      if (error.code === "sesion_cerrada" && !renew) return openPayment(turn, true);
       throw error;
     }
-    const url = new URL(result.url);
     const lifetime = Date.parse(result.expiresAt) - Date.parse(result.serverTime);
     const remaining = lifetime - (performance.now() - started);
-    if (url.origin !== "https://checkout.stripe.com" || !url.pathname.startsWith("/c/pay/") ||
+    if (typeof result.clientSecret !== "string" || !/^cs_[A-Za-z0-9_]{8,600}$/.test(result.clientSecret) ||
         !Number.isFinite(remaining) || remaining <= 0 || lifetime > 3_605_000) {
       throw new Error("Respuesta de pago inválida.");
     }
-    remember(storageKey, { url: url.href, deadline: Date.now() + remaining, attemptId });
+    // The aula reads this attempt when Stripe brings the buyer back.
+    remember(storageKey, { deadline: Date.now() + remaining, attemptId });
     remember(attemptKey, null);
     attempt = null;
-    location.assign(url.href);
+    if (turn !== opening) return;
+    stripe ??= window.Stripe(config.publishableKey);
+    const create = stripe.createEmbeddedCheckoutPage ?? stripe.initEmbeddedCheckout;
+    const form = await create.call(stripe, { fetchClientSecret: async () => result.clientSecret });
+    // Closing the form while it loads leaves nothing mounted behind.
+    if (turn !== opening) {
+      form.destroy();
+      return;
+    }
+    checkout = form;
+    loading.hidden = true;
+    form.mount(mount);
   }
 
   function setBusy(busy) {
@@ -84,7 +128,7 @@
     for (const button of controls) {
       button.disabled = busy;
       const label = button.querySelector("[data-buy-label]");
-      if (label) label.textContent = busy ? "Abriendo Stripe…" : "Inscribirme";
+      if (label) label.textContent = busy ? "Abriendo el pago…" : "Inscribirme";
       const amount = button.querySelector("[data-buy-amount]");
       if (amount) amount.hidden = busy;
     }
@@ -98,25 +142,76 @@
     precio_no_disponible: "No pudimos consultar el precio. Vuelve a intentar en un momento.",
   };
 
-  async function enroll(event) {
-    if (pending) return;
-    for (const message of messages) message.hidden = true;
-    const local = event.currentTarget.closest("[data-payment-area]")?.querySelector("[data-checkout-message]");
-    const message = local || messages[0];
+  function showModal(trigger) {
+    opener = trigger;
+    // What stays behind the form cannot be reached with the keyboard or a screen reader.
+    covered = [...document.querySelectorAll("body > .skip-link, body > header, body > main, body > footer, body > .mobile-buy")]
+      .filter((element) => !element.inert);
+    for (const element of covered) element.inert = true;
+    modal.hidden = false;
+    closeButton.focus();
+  }
+
+  function closeModal() {
+    if (modal.hidden) return;
+    opening++;
+    modal.hidden = true;
+    for (const element of covered) element.inert = false;
+    covered = [];
+    if (checkout) {
+      try { checkout.destroy(); } catch { /* Stripe already removed it. */ }
+      checkout = null;
+    }
+    mount.replaceChildren();
+    setBusy(false);
+    window.agVisita?.pagoCerrado();
+    opener?.focus();
+  }
+
+  async function loadPayment() {
+    const turn = ++opening;
     setBusy(true);
+    failure.hidden = true;
+    loading.hidden = false;
     try {
-      if (!api) throw Object.assign(new Error(), { code: "inscripcion_no_disponible" });
-      window.agPx?.checkoutIniciado();
-      await openStripe();
+      await openPayment(turn);
     } catch (error) {
-      message.textContent = errors[error.code] || "No pudimos abrir Stripe. Vuelve a intentar.";
-      message.hidden = false;
-      if (!local) message.scrollIntoView({ block: "nearest" });
-      setBusy(false);
+      if (turn !== opening) return;
+      loading.hidden = true;
+      failure.querySelector("p").textContent = errors[error.code] || "No pudimos abrir el pago. Revisa tu conexión y vuelve a intentar.";
+      failure.hidden = false;
+    } finally {
+      if (turn === opening) setBusy(false);
     }
   }
 
+  async function enroll(event) {
+    if (pending) return;
+    for (const message of messages) message.hidden = true;
+    if (!api || !modal || !config.publishableKey) {
+      const local = event.currentTarget.closest("[data-payment-area]")?.querySelector("[data-checkout-message]");
+      const message = local || messages[0];
+      message.textContent = errors.inscripcion_no_disponible;
+      message.hidden = false;
+      if (!local) message.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    window.agPx?.checkoutIniciado();
+    window.agVisita?.pagoAbierto();
+    showModal(event.currentTarget);
+    await loadPayment();
+  }
+
   for (const button of controls) button.addEventListener("click", enroll);
+  closeButton?.addEventListener("click", closeModal);
+  failure?.querySelector("[data-pay-retry]").addEventListener("click", loadPayment);
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && modal && !modal.hidden) closeModal();
+  });
+
   const places = document.querySelector("[data-enrollment-places]");
   async function refreshPlaces() {
     if (!places) return;
@@ -138,6 +233,8 @@
 
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
+    // Coming back from the aula with the browser's back button: the finished form is not shown again.
+    if (modal) closeModal();
     setBusy(false);
     refreshPlaces();
   });
