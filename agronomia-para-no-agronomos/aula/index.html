@@ -8,10 +8,10 @@
   <title>Aula · Agronomía para no agrónomos | Agrotec América</title>
   <link rel="icon" href="../assets/logo-agrotec.webp">
   <link rel="stylesheet" href="./aula.css?v=campus-1">
-  <link rel="stylesheet" href="./campus.css?v=campus-1">
+  <link rel="stylesheet" href="./campus.css?v=campus-2">
   <link rel="stylesheet" href="../herramienta/planeador.css?v=planeador-1">
   <link rel="stylesheet" href="./pago.css?v=1">
-  <script type="module" src="./aula.js?v=campus-3"></script>
+  <script type="module" src="./aula.js?v=campus-4"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -67,6 +67,15 @@
           <div><small>Contenido</small><strong>5 clases</strong></div>
           <div><small>Material de apoyo</small><strong data-total-materiales>—</strong></div>
         </div>
+        <section class="regalo-tarjeta" aria-labelledby="regalo-tarjeta-titulo" data-regalo-tarjeta hidden>
+          <img src="../assets/tomatillo-portada.webp" width="1200" height="627" alt="" loading="lazy" decoding="async">
+          <div class="regalo-tarjeta__texto">
+            <span class="rotulo">Tu curso de regalo</span>
+            <h2 id="regalo-tarjeta-titulo">Nutrición y manejo integral del tomatillo</h2>
+            <p>Lo ganaste al completar tu pago dentro del plazo de la oferta.</p>
+          </div>
+          <a class="accion accion--principal" href="#regalo">Abrir curso <span aria-hidden="true">→</span></a>
+        </section>
         <section class="bloque-curso" aria-labelledby="temario-inicio">
           <p class="rotulo">Ruta de aprendizaje</p>
           <div class="bloque-curso__titulo"><h2 id="temario-inicio">Temario del curso</h2><span class="estado">5 clases</span></div>
@@ -83,6 +92,43 @@
           <p class="bloque-curso__descripcion">Abre las guías y hojas de trabajo o descárgalas para estudiar.</p>
           <div class="recursos" data-recursos="materiales" data-resumen aria-label="Materiales del curso">
             <p class="recursos__estado" data-estado role="status"></p>
+            <a class="accion recursos__entrar" data-entrar href="#cuenta" hidden>Entrar a mi cuenta</a>
+            <button class="accion recursos__reintentar" type="button" data-reintentar hidden>Volver a intentar</button>
+            <ul class="recursos__lista" data-lista hidden></ul>
+          </div>
+        </section>
+      </section>
+      <section class="vista" id="regalo" data-vista aria-labelledby="titulo-regalo" hidden>
+        <a class="volver-inicio" href="#inicio"><span aria-hidden="true">←</span> Volver al inicio</a>
+        <article class="portada">
+          <img src="../assets/tomatillo-portada.webp" width="1200" height="627" alt="" decoding="async">
+          <div class="portada__texto">
+            <span class="rotulo">Curso de regalo</span>
+            <h1 id="titulo-regalo" tabindex="-1">Nutrición y manejo integral del tomatillo</h1>
+            <p data-regalo-ganado hidden>Lo ganaste al pagar Agronomía para no agrónomos dentro del plazo de la oferta. Lo encuentras siempre aquí, en tu aula.</p>
+          </div>
+        </article>
+        <div class="datos-curso" aria-label="Resumen del curso de regalo">
+          <div><small>Duración</small><strong data-regalo-duracion>—</strong></div>
+          <div><small>Contenido</small><strong data-regalo-clases>—</strong></div>
+          <div><small>Material de apoyo</small><strong data-regalo-materiales>—</strong></div>
+        </div>
+        <section class="bloque-curso" aria-labelledby="regalo-temario">
+          <p class="rotulo">Grabaciones</p>
+          <div class="bloque-curso__titulo"><h2 id="regalo-temario">Clases del curso</h2></div>
+          <div class="recursos" data-recursos="clases" data-regalo aria-label="Clases del curso de regalo">
+            <p class="recursos__estado" data-estado role="status">Inicia sesión con el correo de tu inscripción para abrir tu curso de regalo.</p>
+            <a class="accion recursos__entrar" data-entrar href="#cuenta">Entrar a mi cuenta</a>
+            <button class="accion recursos__reintentar" type="button" data-reintentar hidden>Volver a intentar</button>
+            <ol class="recursos__lista" data-lista hidden></ol>
+          </div>
+        </section>
+        <section class="bloque-curso" aria-labelledby="regalo-materiales">
+          <p class="rotulo">Recursos incluidos</p>
+          <div class="bloque-curso__titulo"><h2 id="regalo-materiales">Materiales del curso</h2></div>
+          <p class="bloque-curso__descripcion">Abre las presentaciones, los programas de nutrición y los calendarios, o descárgalos para estudiar.</p>
+          <div class="recursos" data-recursos="materiales" data-regalo aria-label="Materiales del curso de regalo">
+            <p class="recursos__estado" data-estado role="status" hidden></p>
             <a class="accion recursos__entrar" data-entrar href="#cuenta" hidden>Entrar a mi cuenta</a>
             <button class="accion recursos__reintentar" type="button" data-reintentar hidden>Volver a intentar</button>
             <ul class="recursos__lista" data-lista hidden></ul>

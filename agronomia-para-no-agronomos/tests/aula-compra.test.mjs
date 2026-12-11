@@ -130,14 +130,14 @@ test("the aula loads the pixel only from the confirmed return from Stripe", asyn
   assert.equal(payment.match(/medirCompra\(/g).length, 1);
   // It is reported after access is stored and shown, inside the confirmed branch.
   assert.match(payment, /estado === 'confirmado'[\s\S]*guardar\(PASE, \{ token, vence \}\);[\s\S]*confeti\(\);[\s\S]*medirCompra\(compra\);\s*return;/);
-  assert.match(payment, /const \{ estado, token, vence, compra, espera \} = await respuesta\.json\(\);/);
+  assert.match(payment, /const \{ estado, token, vence, compra, espera, regalos \} = await respuesta\.json\(\);/);
   // An OXXO voucher is paid later at the store: the aula says so instead of waiting for it.
   assert.match(payment, /estado === 'pendiente' && espera === 'ficha'[\s\S]*?Tu ficha de OXXO está lista[\s\S]*?return;/);
   assert.ok(payment.indexOf("espera === 'ficha'") > payment.indexOf('medirCompra(compra);'));
 
   // Both importers must load the same copy of pago.js, and the page the new aula.js.
-  assert.match(main, /from '\.\/pago\.js\?v=3';/);
-  assert.match(account, /from '\.\/pago\.js\?v=3';/);
-  assert.match(main, /from '\.\/cuenta\.js\?v=contenido-3';/);
-  assert.match(page, /<script type="module" src="\.\/aula\.js\?v=campus-3"><\/script>/);
+  assert.match(main, /from '\.\/pago\.js\?v=4';/);
+  assert.match(account, /from '\.\/pago\.js\?v=4';/);
+  assert.match(main, /from '\.\/cuenta\.js\?v=contenido-4';/);
+  assert.match(page, /<script type="module" src="\.\/aula\.js\?v=campus-4"><\/script>/);
 });

@@ -29,7 +29,7 @@ test("opens the payment inside the page and retains the attempt used by the aula
   assert.match(html, /data-course-offer-label>Oferta del curso/);
   assert.match(html, /data-offer-saving hidden>Ahorras/);
   // The server is asked for a payment that opens inside the page, never for a page of its own.
-  assert.match(enrollment, /request\("checkout", \{ attemptId, ui: "embedded", \.\.\.\(visitorId \? \{ visitorId \} : \{\}\) \}\)/);
+  assert.match(enrollment, /request\("checkout", \{ attemptId, ui: "embedded", \.\.\.\(visitorId \? \{ visitorId \} : \{\}\), \.\.\.gift \}\)/);
   assert.match(enrollment, /remember\(storageKey, \{ deadline: .*?, attemptId \}\)/);
   // Stripe's key for the form is opaque: the real ones carry % among letters and digits.
   const accepted = enrollment.match(/!(\/\^cs_.+?\$\/)\.test\(result\.clientSecret\)/)?.[1];
@@ -70,7 +70,7 @@ test("opens the payment inside the page and retains the attempt used by the aula
 
 test("reports each visit of the published page to the Tec Capital panel", async () => {
   const visits = await readFile(new URL("visitas.js", root), "utf8");
-  assert.match(html, /<script src="\.\/visitas\.js\?v=1"><\/script>\s*<script src="\.\/inscripcion\.js\?v=pago-2"><\/script>/);
+  assert.match(html, /<script src="\.\/visitas\.js\?v=1"><\/script>\s*<script src="\.\/inscripcion\.js\?v=pago-3"><\/script>/);
   const open = (hostname, { search = "", referrer = "", stored = null, agent = "Mozilla/5.0 (Windows NT 10.0)" } = {}) => {
     const sent = [];
     const listeners = {};
@@ -290,7 +290,7 @@ test("measures the course with the Meta pixel only on the published page", async
 
   const enrollment = await readFile(new URL("inscripcion.js", root), "utf8");
   assert.match(enrollment, /window\.agPx\?\.checkoutIniciado\(\);\s*window\.agVisita\?\.pagoAbierto\(\);\s*showModal\(event\.currentTarget\);\s*await loadPayment\(\);/);
-  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pago-2"><\/script>/);
+  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pago-3"><\/script>/);
   // The purchase is confirmed in the aula, which reports it: the landing does not.
   assert.doesNotMatch(block[1], /Purchase/);
 });
@@ -308,7 +308,7 @@ test("the privacy notice declares the Meta pixel the course page loads", async (
 
 test("the privacy notice declares the payment form and the visit statistics of the course page", async () => {
   const notice = await readFile(new URL("../privacidad.html", root), "utf8");
-  assert.match(notice, /Versión 1\.3/);
+  assert.match(notice, /Versión 1\.4/);
   assert.match(notice, /<strong>Stripe<\/strong> — En las páginas de nuestros cursos, para mostrar el formulario de pago dentro de la misma página/);
   assert.match(notice, /con tarjeta o en OXXO/);
   assert.match(notice, /<strong>Estadísticas de visita<\/strong>/);
@@ -316,4 +316,11 @@ test("the privacy notice declares the payment form and the visit statistics of t
   assert.match(notice, /un identificador al azar, que no contiene tu nombre ni tu correo/);
   assert.match(notice, /tu dirección IP no se conserva/);
   assert.match(notice, /ese identificador se relaciona con tu inscripción/);
+});
+
+test("the privacy notice declares the identifier the gift offer keeps", async () => {
+  const notice = await readFile(new URL("../privacidad.html", root), "utf8");
+  assert.match(notice, /<strong>Curso de regalo<\/strong> — En las páginas de nuestros cursos que ofrecen un curso de regalo por tiempo limitado/);
+  assert.match(notice, /el plazo de la oferta empieza la primera vez que la ves y no se renueva/);
+  assert.match(notice, /Nuestro servidor conserva solo una huella de ese identificador/);
 });
