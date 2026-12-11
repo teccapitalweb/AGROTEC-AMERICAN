@@ -1,5 +1,5 @@
-import { prepararCuenta } from './cuenta.js?v=contenido-3';
-import { iniciarRegreso } from './pago.js?v=3';
+import { prepararCuenta } from './cuenta.js?v=contenido-4';
+import { iniciarRegreso } from './pago.js?v=4';
 import { prepararSurco } from './surco.js?v=campus-1';
 
 const api = 'https://api.agrotecamerican.com/agronomia/';
@@ -9,8 +9,12 @@ const vistas = [...document.querySelectorAll('[data-vista]')];
 const menu = document.querySelector('.menu');
 const curso = document.getElementById('curso');
 const seccionesCurso = new Set(['clases', 'materiales', 'certificado']);
-const vistasConSesion = new Set(['inicio', 'cuenta', 'clases', 'materiales', 'herramienta', 'asistente']);
-const vistasRecursos = [...document.querySelectorAll('[data-recursos]')];
+const vistasConSesion = new Set(['inicio', 'cuenta', 'clases', 'materiales', 'herramienta', 'asistente', 'regalo']);
+const vistasRecursos = [...document.querySelectorAll('[data-recursos]:not([data-regalo])')];
+// El curso de regalo vive en su propia vista: solo lo abre quien pagó dentro del plazo de la oferta.
+const REGALO = 'tomatillo';
+const vistasRegalo = [...document.querySelectorAll('[data-recursos][data-regalo]')];
+const tarjetaRegalo = document.querySelector('[data-regalo-tarjeta]');
 const visor = document.querySelector('[data-visor]');
 const visorTitulo = visor.querySelector('[data-visor-titulo]');
 const visorMensaje = visor.querySelector('[data-visor-mensaje]');
@@ -31,8 +35,11 @@ const nombresClases = [...document.querySelectorAll('[data-temario] summary stro
 const programa = nombresClases.map((titulo, i) => ({ id: 'clase-' + (i + 1), titulo, bloqueado: true }));
 const imagenClases = new URL('../assets/aula-clases.webp', import.meta.url).href;
 const imagenMateriales = new URL('../assets/aula-materiales.webp', import.meta.url).href;
+const imagenClasesRegalo = new URL('../assets/tomatillo-clases.webp', import.meta.url).href;
+const imagenMaterialesRegalo = new URL('../assets/tomatillo-materiales.webp', import.meta.url).href;
 let completadas = new Set();
 let clasesCargadas = [];
+let regalo = null;
 
 let vistaActiva = 'inicio';
 let cuentaIniciada = false;
@@ -100,18 +107,36 @@ function filaClase(item, indice, siguiente) {
   return li;
 }
 
-function tarjetaMaterial(item, indice) {
+function filaClaseRegalo(item, indice) {
+  const li = crear('li');
+  const boton = crear('button', 'recursos__boton curso-fila');
+  boton.type = 'button';
+  boton.dataset.claseRegalo = item.id;
+  const texto = crear('span', 'curso-fila__texto');
+  texto.append(crear('small', 'rotulo', 'Clase ' + (indice + 1)), crear('strong', '', item.titulo),
+    crear('span', 'curso-fila__duracion', [duracionDe(item), 'Disponible ahora'].filter(Boolean).join(' · ')));
+  const icono = crear('span', 'curso-fila__play', '▷');
+  icono.setAttribute('aria-hidden', 'true');
+  const numero = crear('span', 'curso-fila__numero', String(indice + 1).padStart(2, '0'));
+  numero.setAttribute('aria-hidden', 'true');
+  boton.append(numero, portada(imagenClasesRegalo), texto, icono);
+  boton.addEventListener('click', () => void abrirRecurso('clases', item, 'regalo/'));
+  li.append(boton);
+  return li;
+}
+
+function tarjetaMaterial(item, indice, { imagen = imagenMateriales, prefijo = '' } = {}) {
   const li = crear('li', 'material-tarjeta');
   const cubierta = crear('div', 'material-tarjeta__portada');
   const formato = String(item.formato || 'Archivo').toUpperCase();
-  cubierta.append(portada(imagenMateriales), crear('span', 'material-tarjeta__formato', formato),
+  cubierta.append(portada(imagen), crear('span', 'material-tarjeta__formato', formato),
     crear('span', 'material-tarjeta__numero', String(indice + 1).padStart(2, '0')));
   const cuerpo = crear('div', 'material-tarjeta__cuerpo');
   const pie = crear('div', 'material-tarjeta__pie');
   const boton = crear('button', 'accion accion--principal', 'Abrir');
   boton.type = 'button';
   boton.setAttribute('aria-label', 'Abrir ' + item.titulo);
-  boton.addEventListener('click', () => void abrirRecurso('materiales', item));
+  boton.addEventListener('click', () => void abrirRecurso('materiales', item, prefijo));
   pie.append(crear('strong', '', '✓ Incluido'), boton);
   cuerpo.append(crear('h3', '', item.titulo), crear('p', '', 'Material del curso · ' + formato), pie);
   li.append(cubierta, cuerpo);
@@ -135,7 +160,86 @@ function pintarRecursos(vista, { mensaje = '', entrar = false, reintentar = fals
   } else {
     const recursos = vista.hasAttribute('data-resumen') ? elementos.slice(0, 3) : elementos;
     lista.hidden = !recursos.length;
-    lista.replaceChildren(...recursos.map(tarjetaMaterial));
+    lista.replaceChildren(...recursos.map((item, i) => tarjetaMaterial(item, i)));
+  }
+}
+
+function filtrarRecursos(elementos) {
+  return elementos.filter((item) =>
+    typeof item?.id === 'string' && /^[a-z0-9_-]{1,100}$/i.test(item.id) &&
+    typeof item.titulo === 'string' && item.titulo.trim());
+}
+
+function pintarRegalo({ mensaje = '', entrar = false, reintentar = false, clases = [], materiales = [] } = {}) {
+  for (const vista of vistasRegalo) {
+    const esClases = vista.dataset.recursos === 'clases';
+    const elementos = esClases ? clases : materiales;
+    // El aviso se muestra una sola vez, en el bloque de las clases.
+    const estado = vista.querySelector('[data-estado]');
+    estado.textContent = esClases ? mensaje : '';
+    estado.hidden = !estado.textContent;
+    vista.querySelector('[data-entrar]').hidden = !(esClases && entrar);
+    vista.querySelector('[data-reintentar]').hidden = !(esClases && reintentar);
+    const lista = vista.querySelector('[data-lista]');
+    lista.hidden = !elementos.length;
+    lista.replaceChildren(...elementos.map((item, i) => esClases ? filaClaseRegalo(item, i) :
+      tarjetaMaterial(item, i, { imagen: imagenMaterialesRegalo, prefijo: 'regalo/' })));
+  }
+  // «Lo ganaste…» solo se lee cuando el servidor entregó el curso.
+  document.querySelector('[data-regalo-ganado]').hidden = !(clases.length || materiales.length);
+  const cuenta = (total, uno, varios) => total ? total + ' ' + (total === 1 ? uno : varios) : '—';
+  const segundos = clases.reduce((suma, item) => suma + (Number.isFinite(item.duracion) && item.duracion > 0 ? item.duracion : 0), 0);
+  document.querySelector('[data-regalo-duracion]').textContent = segundos ? duracionDe({ duracion: segundos }) : '—';
+  document.querySelector('[data-regalo-clases]').textContent = cuenta(clases.length, 'clase', 'clases');
+  document.querySelector('[data-regalo-materiales]').textContent = cuenta(materiales.length, 'recurso', 'recursos');
+}
+
+async function cargarRegalo(forzar = false) {
+  if (vistaActiva !== 'regalo') return;
+  const usuario = sesion;
+  if (!usuario || usuario.emailVerified === false) {
+    regalo?.control.abort();
+    regalo = null;
+    pintarRegalo({
+      mensaje: usuario ? 'Verifica tu correo en Cuenta para abrir tu curso de regalo.' :
+        'Inicia sesión con el correo de tu inscripción para abrir tu curso de regalo.',
+      entrar: true,
+    });
+    return;
+  }
+  if (!forzar && regalo?.usuario === usuario && regalo.estado !== 'error') return;
+  regalo?.control.abort();
+  const actual = { usuario, control: new AbortController(), estado: 'cargando' };
+  regalo = actual;
+  const limite = setTimeout(() => actual.control.abort(), 12000);
+  pintarRegalo({ mensaje: 'Cargando tu curso de regalo…' });
+  try {
+    const respuesta = await solicitar(usuario, 'regalo/contenido', actual.control.signal);
+    if (regalo !== actual) return;
+    if (respuesta.status === 401 || respuesta.status === 403) {
+      const { error } = await respuesta.json().catch(() => ({}));
+      if (regalo !== actual) return;
+      actual.estado = 'listo';
+      pintarRegalo(error === 'sin_regalo' ?
+        { mensaje: 'Este curso es el regalo para quienes completaron su pago dentro del plazo de la oferta.' } :
+        { mensaje: 'Consulta tu inscripción en Cuenta para abrir tu curso de regalo.', entrar: true });
+      return;
+    }
+    if (!respuesta.ok) throw new Error('regalo no disponible');
+    const contenido = await respuesta.json();
+    if (regalo !== actual) return;
+    if (!Array.isArray(contenido.clases) || !Array.isArray(contenido.materiales)) throw new Error('regalo incompleto');
+    actual.estado = 'listo';
+    const clases = filtrarRecursos(contenido.clases);
+    const materiales = filtrarRecursos(contenido.materiales);
+    pintarRegalo(clases.length || materiales.length ? { clases, materiales } :
+      { mensaje: 'Las clases de tu curso de regalo aún están en preparación.' });
+  } catch {
+    if (regalo !== actual) return;
+    actual.estado = 'error';
+    pintarRegalo({ mensaje: 'No pudimos cargar tu curso de regalo. Intenta nuevamente.', reintentar: true });
+  } finally {
+    clearTimeout(limite);
   }
 }
 
@@ -192,6 +296,10 @@ export async function actualizarContenido(usuario) {
     destinoPlaneador.replaceChildren();
     clasesCargadas = [];
     completadas = new Set();
+    tarjetaRegalo.hidden = true;
+    regalo?.control.abort();
+    regalo = null;
+    pintarRegalo();
     if (usuario?.uid) {
       try {
         const guardado = JSON.parse(localStorage.getItem('agronomia-avance:' + usuario.uid));
@@ -201,6 +309,7 @@ export async function actualizarContenido(usuario) {
     pintarAvance();
   }
   sesion = usuario;
+  void cargarRegalo();
   const avatar = document.querySelector('[data-avatar-cuenta]');
   avatar.dataset.inicial = usuario?.displayName?.trim().charAt(0).toUpperCase() || usuario?.email?.charAt(0).toUpperCase() || '';
   for (const contador of document.querySelectorAll('[data-total-materiales]')) contador.textContent = '—';
@@ -208,6 +317,7 @@ export async function actualizarContenido(usuario) {
   consulta = null;
 
   if (!usuario || usuario.emailVerified === false) {
+    tarjetaRegalo.hidden = true;
     mostrarAccesoPlaneador(usuario ? 'Verifica tu correo en Mi cuenta para acceder al planeador.' :
       'Inicia sesión con el correo que usaste al comprar el curso.', { entrar: true });
     for (const vista of vistasRecursos) {
@@ -227,6 +337,7 @@ export async function actualizarContenido(usuario) {
     const respuesta = await solicitar(usuario, 'contenido', control.signal);
     if (consulta !== control) return;
     if (respuesta.status === 401 || respuesta.status === 403) {
+      tarjetaRegalo.hidden = true;
       conectarSurco(null);
       accesoConfirmado = null;
       cargaPlaneador?.abort();
@@ -247,12 +358,10 @@ export async function actualizarContenido(usuario) {
     void abrirPlaneador();
     const contenido = await respuesta.json();
     if (consulta !== control) return;
-    const filtrar = (elementos) => elementos.filter((item) =>
-      typeof item?.id === 'string' && /^[a-z0-9_-]{1,100}$/i.test(item.id) &&
-      typeof item.titulo === 'string' && item.titulo.trim());
     if (!Array.isArray(contenido.clases) || !Array.isArray(contenido.materiales)) throw new Error('contenido incompleto');
-    clasesCargadas = filtrar(contenido.clases);
-    const materiales = filtrar(contenido.materiales);
+    tarjetaRegalo.hidden = !(Array.isArray(contenido.regalos) && contenido.regalos.includes(REGALO));
+    clasesCargadas = filtrarRecursos(contenido.clases);
+    const materiales = filtrarRecursos(contenido.materiales);
     for (const contador of document.querySelectorAll('[data-total-materiales]')) {
       contador.textContent = materiales.length + (materiales.length === 1 ? ' recurso' : ' recursos');
     }
@@ -382,7 +491,7 @@ const formatos = {
   'application/zip': 'zip',
 };
 
-async function abrirRecurso(tipo, item) {
+async function abrirRecurso(tipo, item, prefijo = '') {
   if (!sesion) return;
   cerrarVisor();
   const usuario = sesion;
@@ -394,7 +503,7 @@ async function abrirRecurso(tipo, item) {
   visor.showModal();
 
   try {
-    const respuesta = await solicitar(usuario, tipo + '/' + encodeURIComponent(item.id), abierto.control.signal);
+    const respuesta = await solicitar(usuario, prefijo + tipo + '/' + encodeURIComponent(item.id), abierto.control.signal);
     if (recurso !== abierto) return;
     if (respuesta.status === 401 || respuesta.status === 403) {
       visorMensaje.textContent = 'Tu sesión ya no permite abrir este recurso. Revisa tu acceso en Cuenta.';
@@ -405,9 +514,12 @@ async function abrirRecurso(tipo, item) {
       const { embedUrl, url } = await respuesta.json();
       if (recurso === abierto) {
         abrirVideo(embedUrl || url, item.titulo);
-        abierto.claseId = item.id;
-        marcarClase.hidden = completadas.has(item.id);
-        visorPie.hidden = marcarClase.hidden;
+        // Solo las clases del curso cuentan para su avance; las del regalo no se marcan.
+        if (!prefijo) {
+          abierto.claseId = item.id;
+          marcarClase.hidden = completadas.has(item.id);
+          visorPie.hidden = marcarClase.hidden;
+        }
       }
       return;
     }
@@ -482,6 +594,9 @@ visor.addEventListener('cancel', (evento) => {
 for (const vista of vistasRecursos) {
   vista.querySelector('[data-reintentar]').addEventListener('click', () => void actualizarContenido(sesion));
 }
+for (const vista of vistasRegalo) {
+  vista.querySelector('[data-reintentar]').addEventListener('click', () => void cargarRegalo(true));
+}
 
 function mostrar(enfocar = false) {
   const id = location.hash.slice(1);
@@ -490,9 +605,11 @@ function mostrar(enfocar = false) {
   curso.hidden = !enCurso;
   for (const vista of vistas) vista.hidden = vista.id !== vistaActiva;
 
-  const seleccion = enCurso ? 'clases' : vistaActiva;
+  // El curso de regalo se abre desde Inicio: el menú lo indica ahí.
+  const seleccion = enCurso ? 'clases' : vistaActiva === 'regalo' ? 'inicio' : vistaActiva;
+  const dentro = (enCurso && vistaActiva !== 'clases') || vistaActiva === 'regalo';
   for (const elemento of menu.querySelectorAll('[data-seccion]')) {
-    if (elemento.dataset.seccion === seleccion) elemento.setAttribute('aria-current', enCurso && vistaActiva !== 'clases' ? 'location' : 'page');
+    if (elemento.dataset.seccion === seleccion) elemento.setAttribute('aria-current', dentro ? 'location' : 'page');
     else elemento.removeAttribute('aria-current');
   }
   for (const enlace of curso.querySelectorAll('[data-subnav]')) {
@@ -509,6 +626,7 @@ function mostrar(enfocar = false) {
     });
   }
   void abrirPlaneador();
+  void cargarRegalo();
   if (enfocar && id !== 'contenido') {
     document.getElementById('contenido').scrollTop = 0;
     document.getElementById(vistaActiva).querySelector('h1').focus({ preventScroll: true });

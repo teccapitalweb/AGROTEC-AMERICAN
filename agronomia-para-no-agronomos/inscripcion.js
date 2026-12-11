@@ -85,14 +85,25 @@
     return stripeScript;
   }
 
+  // The gift offer travels with the payment while its hour is open; only the server decides whether it is won.
+  async function giftData() {
+    try {
+      const data = await window.agRegalo?.datosCheckout();
+      return data && typeof data === "object" ? data : {};
+    } catch {
+      return {};
+    }
+  }
+
   async function openPayment(turn, renew = false) {
     const attemptId = checkoutAttempt(renew);
     const started = performance.now();
     const visitorId = window.agVisita?.visitante();
+    const gift = await giftData();
     let result;
     try {
       [result] = await Promise.all([
-        request("checkout", { attemptId, ui: "embedded", ...(visitorId ? { visitorId } : {}) }),
+        request("checkout", { attemptId, ui: "embedded", ...(visitorId ? { visitorId } : {}), ...gift }),
         loadStripe(),
       ]);
     } catch (error) {

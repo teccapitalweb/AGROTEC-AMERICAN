@@ -1,4 +1,4 @@
-import { cerrarAccesoTemporal } from './pago.js?v=3';
+import { cerrarAccesoTemporal } from './pago.js?v=4';
 
 const API_ACCESO = 'https://api.agrotecamerican.com/agronomia/acceso';
 const URL_CUENTA = 'https://agrotecamerican.com/agronomia-para-no-agronomos/aula/#cuenta';
@@ -115,11 +115,13 @@ export async function prepararCuenta(panel, onUsuario = () => {}) {
           return;
         }
         if (!respuesta.ok) throw new Error('Consulta no disponible.');
-        const { acceso } = await respuesta.json();
+        const { acceso, regalos } = await respuesta.json();
         if (control.signal.aborted) return;
         if (acceso === true) {
           onUsuario(usuario);
-          indicar('Inscripción confirmada. Consulta las clases y los materiales en el aula.');
+          indicar(Array.isArray(regalos) && regalos.includes('tomatillo') ?
+            'Inscripción confirmada. También tienes tu curso de regalo, Nutrición y manejo integral del tomatillo: ábrelo desde Inicio.' :
+            'Inscripción confirmada. Consulta las clases y los materiales en el aula.');
         } else if (acceso === false) {
           onUsuario(null);
           indicar('Aún no hay una inscripción confirmada para este correo. Si acabas de pagar, vuelve a consultar en unos minutos.');

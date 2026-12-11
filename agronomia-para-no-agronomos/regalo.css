@@ -1,0 +1,250 @@
+/* Oferta del curso de regalo: la ventana que lo anuncia y la cinta con el tiempo que queda para pagar. */
+.ag-regalo {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 30, 18, 0.62);
+  animation: ag-regalo-fondo 200ms ease;
+}
+.ag-regalo[hidden] { display: none; }
+
+.ag-regalo__tarjeta {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+  animation: ag-regalo-entrada 280ms ease;
+}
+
+.ag-regalo__cerrar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background: rgba(255, 254, 250, 0.94);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  font: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ag-regalo__imagen {
+  position: relative;
+  height: 168px;
+  background: var(--pine);
+}
+.ag-regalo__imagen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ag-regalo__imagen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.5) 100%);
+}
+.ag-regalo__etiqueta {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 1;
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: var(--pine);
+  background: var(--white);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.ag-regalo__cuerpo { padding: 20px 22px; }
+.ag-regalo__aviso {
+  margin: 0 0 6px;
+  color: #b45309;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ag-regalo h2 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-family: "Bricolage", "Hanken", Arial, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.ag-regalo__texto {
+  margin: 0;
+  color: #4b5a50;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.ag-regalo__reloj {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #e3e8df;
+  border-radius: 12px;
+  background: #f4f6f1;
+}
+.ag-regalo__reloj span { color: #4b5a50; font-size: 0.82rem; line-height: 1.3; }
+.ag-regalo__reloj strong {
+  color: var(--ink);
+  font-family: "Bricolage", "Hanken", Arial, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ag-regalo__aceptar {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--forest);
+  box-shadow: 0 10px 22px -10px rgba(8, 122, 57, 0.8);
+  font-family: "Bricolage", "Hanken", Arial, sans-serif;
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+.ag-regalo__aceptar:hover { background: var(--pine); transform: translateY(-1px); }
+
+.ag-regalo__no {
+  display: block;
+  margin: 12px auto 0;
+  padding: 4px 8px;
+  border: 0;
+  color: #5d6b62;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ag-regalo__nota {
+  margin: 8px 0 0;
+  color: #66746b;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Cinta de la oferta aceptada, arriba de la página mientras corre el tiempo. */
+.ag-gano {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 9px 14px;
+  color: #fff;
+  background: var(--pine);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.5);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-align: center;
+}
+.ag-gano[hidden] { display: none; }
+.ag-gano p { margin: 0; }
+.ag-gano strong { font-weight: 700; }
+.ag-gano__corto { display: none; }
+.ag-gano__reloj {
+  color: #fde68a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ag-gano__boton {
+  flex: none;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--pine);
+  background: var(--white);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ag-gano__boton:disabled { opacity: 0.7; cursor: progress; }
+
+html.ag-regalo-activo { scroll-padding-top: calc(116px + var(--ag-gano-h, 56px)); }
+html.ag-regalo-activo body { padding-top: var(--ag-gano-h, 56px); }
+/* En el teléfono el encabezado no se queda fijo: solo en pantallas más anchas baja para no quedar debajo de la cinta. */
+@media (min-width: 561px) {
+  html.ag-regalo-activo .site-header { top: var(--ag-gano-h, 56px); }
+}
+
+/* Las líneas que recuerdan el regalo junto al precio solo aparecen mientras la oferta sigue abierta. */
+[data-ag-regalo-promesa][hidden] { display: none !important; }
+.hero__facts li[data-ag-regalo-promesa]::before { content: "+"; background: var(--lime); }
+.hero__facts li[data-ag-regalo-promesa] strong { color: var(--lime); }
+.check-list li[data-ag-regalo-promesa] { color: #fff; }
+.check-list li[data-ag-regalo-promesa] strong { color: var(--lime); }
+
+@media (max-width: 560px) {
+  .ag-gano { gap: 6px 10px; padding: 8px 10px; font-size: 0.8rem; }
+  .ag-gano__largo { display: none; }
+  .ag-gano__corto { display: inline; }
+  .ag-gano__boton { padding: 7px 12px; }
+}
+
+@media (max-width: 360px) {
+  .ag-regalo { padding: 10px; }
+  .ag-regalo__tarjeta { max-height: calc(100dvh - 20px); }
+  .ag-regalo__imagen { height: 132px; }
+  .ag-regalo__cuerpo { padding: 16px 16px 18px; }
+  .ag-regalo h2 { font-size: 1.3rem; }
+  .ag-regalo__reloj strong { font-size: 1.32rem; }
+}
+
+@keyframes ag-regalo-fondo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ag-regalo-entrada { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-regalo,
+  .ag-regalo * { animation: none !important; transition: none !important; }
+}

@@ -287,3 +287,29 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
   .curso-fila__texto .rotulo { letter-spacing: .07em; }
   .recursos__lista .curso-fila { grid-template-columns: 20px 42px minmax(0,1fr) 23px; }
 }
+
+/* Curso de regalo: su tarjeta en Inicio y su propia vista, con las mismas filas y tarjetas del curso. */
+.regalo-tarjeta {
+  display: grid;
+  grid-template-columns: clamp(96px, 20vw, 156px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 2.4vw, 18px);
+  margin-top: 12px;
+  padding: 10px clamp(10px, 2.4vw, 18px) 10px 10px;
+  border: 1px solid #cfdfc2;
+  border-radius: 19px;
+  background: linear-gradient(100deg, #edf4e2, var(--papel) 70%);
+  box-shadow: var(--sombra);
+}
+.regalo-tarjeta img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
+.regalo-tarjeta__texto { min-width: 0; }
+.regalo-tarjeta h2 { margin: 4px 0 3px; font-size: clamp(1rem, 2.6vw, 1.22rem); line-height: 1.2; }
+.regalo-tarjeta p { margin: 0; color: var(--suave); font-size: .82rem; line-height: 1.35; }
+.regalo-tarjeta .accion { margin: 0; white-space: nowrap; }
+.volver-inicio { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 4px; color: var(--verde); font-size: .88rem; font-weight: 700; }
+.volver-inicio:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 560px) {
+  .regalo-tarjeta { grid-template-columns: 92px minmax(0, 1fr); }
+  .regalo-tarjeta .accion { grid-column: 1 / -1; }
+}

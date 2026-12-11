@@ -124,7 +124,7 @@ export async function iniciarRegreso(onUsuario) {
         return;
       }
       if (respuesta.ok) {
-        const { estado, token, vence, compra, espera } = await respuesta.json();
+        const { estado, token, vence, compra, espera, regalos } = await respuesta.json();
         if (estado === 'confirmado' && typeof token === 'string'
             && token.startsWith('ag1.') && Date.parse(vence) > Date.now()) {
           guardar(PASE, { token, vence });
@@ -133,7 +133,10 @@ export async function iniciarRegreso(onUsuario) {
           guardar(CHECKOUT + '-attempt', null);
           onUsuario({ getIdToken: async () => token });
           if (location.hash !== '#inicio') location.hash = '#inicio';
-          texto.textContent = '¡Inscripción confirmada! Ya estás en el aula de Agronomía.';
+          // Quien pagó dentro del plazo de la oferta también recibe el curso de regalo; su tarjeta aparece en Inicio.
+          texto.textContent = Array.isArray(regalos) && regalos.includes('tomatillo') ?
+            '¡Bienvenido! También ganaste el curso Nutrición y manejo integral del tomatillo: lo encuentras en Inicio.' :
+            '¡Inscripción confirmada! Ya estás en el aula de Agronomía.';
           aviso.classList.add('aviso-pago--confirmado');
           accion.href = '#clases';
           accion.textContent = 'Ver clases';
