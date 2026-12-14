@@ -7,6 +7,7 @@
 
   const storageKey = "agrotec-agronomia-checkout";
   const attemptKey = storageKey + "-attempt";
+  const promotionKey = storageKey + "-promotion";
   const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
   const api = config?.enabled && config.apiBase ? new URL(config.apiBase.replace(/\/$/, "") + "/", location.href) : null;
   // El pago se completa dentro de la página, en un formulario que ocupa toda la pantalla del teléfono.
@@ -15,6 +16,15 @@
   const loading = modal?.querySelector("[data-pay-status]");
   const failure = modal?.querySelector("[data-pay-error]");
   const closeButton = modal?.querySelector("[data-pay-close]");
+  const paymentAmount = modal?.querySelector("[data-pay-amount]");
+  const retry = failure?.querySelector("[data-pay-retry]");
+  const sessionPattern = /^cs_(?:test_|live_)?[A-Za-z0-9_]{1,135}$/;
+  const exitOffer = window.agOfertaSalida?.mount({
+    request,
+    canShow: () => modal?.hidden && document.visibilityState === "visible"
+      && !document.querySelector("dialog[open], [data-ag-regalo]:not([hidden])"),
+    accept: startPromotion,
+  });
   let pending = false;
   let attempt;
   let checkout = null;
@@ -23,6 +33,8 @@
   let stripeScript = null;
   let stripe = null;
   let covered = [];
+  let mountedPayment;
+  let promotion = read(promotionKey);
 
   function read(key) {
     try { return JSON.parse(sessionStorage.getItem(key)); }
@@ -36,6 +48,11 @@
     } catch {
       // The aula can still recover a confirmed registration by email.
     }
+  }
+
+  function rememberPromotion(selected) {
+    promotion = selected;
+    remember(promotionKey, selected);
   }
 
   function checkoutAttempt(renew) {
@@ -96,20 +113,26 @@
   }
 
   async function openPayment(turn, renew = false) {
-    const attemptId = checkoutAttempt(renew);
+    const selected = promotion;
+    const previousPayment = read(storageKey);
+    const attemptId = selected?.attemptId ?? checkoutAttempt(renew);
     const started = performance.now();
     const visitorId = window.agVisita?.visitante();
     const gift = await giftData();
     let result;
     try {
       [result] = await Promise.all([
-        request("checkout", { attemptId, ui: "embedded", ...(visitorId ? { visitorId } : {}), ...gift }),
+        request("checkout", {
+          attemptId, ui: "embedded", ...(visitorId ? { visitorId } : {}), ...gift,
+          ...(selected ? { promocionSalida: selected.promocionSalida } : {}),
+        }),
         loadStripe(),
       ]);
     } catch (error) {
-      if (error.code === "sesion_cerrada" && !renew) return openPayment(turn, true);
+      if (!selected && turn === opening && error.code === "sesion_cerrada" && !renew) return openPayment(turn, true);
       throw error;
     }
+    if (turn !== opening) return;
     const lifetime = Date.parse(result.expiresAt) - Date.parse(result.serverTime);
     const remaining = lifetime - (performance.now() - started);
     // Stripe's key for the form is opaque (it carries characters such as %): only its start and size are checked.
@@ -117,11 +140,11 @@
         !Number.isFinite(remaining) || remaining <= 0 || lifetime > 3_605_000) {
       throw new Error("Respuesta de pago inválida.");
     }
-    // The aula reads this attempt when Stripe brings the buyer back.
-    remember(storageKey, { deadline: Date.now() + remaining, attemptId });
-    remember(attemptKey, null);
-    attempt = null;
-    if (turn !== opening) return;
+    const validAmount = result.currency === "MXN" && Number.isSafeInteger(result.amountCents) && result.amountCents > 0;
+    if (selected && (!validAmount || result.amountCents !== selected.promocionSalida.ofertaCentavos
+        || !sessionPattern.test(result.sessionId))) {
+      throw Object.assign(new Error("El importe de Stripe no coincide con la promoción."), { code: "importe_promocion_invalido" });
+    }
     stripe ??= window.Stripe(config.publishableKey);
     const create = stripe.createEmbeddedCheckoutPage ?? stripe.initEmbeddedCheckout;
     const form = await create.call(stripe, { fetchClientSecret: async () => result.clientSecret });
@@ -130,9 +153,22 @@
       form.destroy();
       return;
     }
+    const promotional = Boolean(selected || (previousPayment?.attemptId === attemptId && previousPayment.promotional));
+    // Mantiene el intento asociado al aula si Stripe devuelve al comprador tras el pago.
+    remember(storageKey, { deadline: Date.now() + remaining, attemptId, ...(promotional ? { promotional } : {}) });
+    remember(attemptKey, null);
+    attempt = null;
+    if (paymentAmount && validAmount && window.agOfertaSalida) {
+      paymentAmount.textContent = "Total " + window.agOfertaSalida.money(result.amountCents) + " MXN";
+      paymentAmount.hidden = false;
+    }
     checkout = form;
     loading.hidden = true;
     form.mount(mount);
+    mountedPayment = sessionPattern.test(result.sessionId) && validAmount
+      ? { attemptId, sessionId: result.sessionId, amountCents: result.amountCents, promotional }
+      : null;
+    rememberPromotion(null);
   }
 
   function setBusy(busy) {
@@ -152,6 +188,8 @@
     sesion_completada: "Stripe ya recibió este pago. Entra a tu aula desde «Ya compré».",
     inscripcion_no_disponible: "Las inscripciones están cerradas por el momento.",
     precio_no_disponible: "No pudimos consultar el precio. Vuelve a intentar en un momento.",
+    promocion_salida_no_disponible: "La promoción ya no está disponible. Puedes volver a abrir el formulario con el precio vigente.",
+    importe_promocion_invalido: "Stripe devolvió un importe distinto al de la promoción. Vuelve a intentarlo.",
   };
 
   function showModal(trigger) {
@@ -164,8 +202,10 @@
     closeButton.focus();
   }
 
-  function closeModal() {
+  function closeModal(offerAfterClose = true) {
     if (modal.hidden) return;
+    const closedPayment = mountedPayment;
+    mountedPayment = null;
     opening++;
     modal.hidden = true;
     for (const element of covered) element.inert = false;
@@ -178,6 +218,7 @@
     setBusy(false);
     window.agVisita?.pagoCerrado();
     opener?.focus();
+    if (offerAfterClose) void exitOffer?.consider(closedPayment);
   }
 
   async function loadPayment() {
@@ -185,11 +226,21 @@
     setBusy(true);
     failure.hidden = true;
     loading.hidden = false;
+    if (paymentAmount) paymentAmount.hidden = true;
+    if (retry) {
+      retry.textContent = "Reintentar";
+      retry.hidden = false;
+    }
     try {
       await openPayment(turn);
     } catch (error) {
       if (turn !== opening) return;
       loading.hidden = true;
+      if (promotion && ["promocion_salida_no_disponible", "sesion_completada", "sesion_cerrada"].includes(error.code)) {
+        rememberPromotion(null);
+        if (retry) retry.textContent = "Revisar precio actual";
+      }
+      if (retry && error.code === "sesion_completada") retry.hidden = true;
       failure.querySelector("p").textContent = errors[error.code] || "No pudimos abrir el pago. Revisa tu conexión y vuelve a intentar.";
       failure.hidden = false;
     } finally {
@@ -199,6 +250,7 @@
 
   async function enroll(event) {
     if (pending) return;
+    exitOffer?.cancel();
     for (const message of messages) message.hidden = true;
     if (!api || !modal || !config.publishableKey) {
       const local = event.currentTarget.closest("[data-payment-area]")?.querySelector("[data-checkout-message]");
@@ -214,9 +266,17 @@
     await loadPayment();
   }
 
+  function startPromotion(promocionSalida) {
+    if (!modal.hidden || pending) return;
+    rememberPromotion({ attemptId: crypto.randomUUID(), promocionSalida });
+    window.agVisita?.pagoAbierto();
+    showModal(opener);
+    void loadPayment();
+  }
+
   for (const button of controls) button.addEventListener("click", enroll);
-  closeButton?.addEventListener("click", closeModal);
-  failure?.querySelector("[data-pay-retry]").addEventListener("click", loadPayment);
+  closeButton?.addEventListener("click", () => closeModal());
+  retry?.addEventListener("click", loadPayment);
   modal?.addEventListener("click", (event) => {
     if (event.target === modal) closeModal();
   });
@@ -246,7 +306,8 @@
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
     // Coming back from the aula with the browser's back button: the finished form is not shown again.
-    if (modal) closeModal();
+    if (modal) closeModal(false);
+    exitOffer?.cancel();
     setBusy(false);
     refreshPlaces();
   });
