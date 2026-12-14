@@ -29,8 +29,8 @@ test("opens the payment inside the page and retains the attempt used by the aula
   assert.match(html, /data-course-offer-label>Oferta del curso/);
   assert.match(html, /data-offer-saving hidden>Ahorras/);
   // The server is asked for a payment that opens inside the page, never for a page of its own.
-  assert.match(enrollment, /request\("checkout", \{ attemptId, ui: "embedded", \.\.\.\(visitorId \? \{ visitorId \} : \{\}\), \.\.\.gift \}\)/);
-  assert.match(enrollment, /remember\(storageKey, \{ deadline: .*?, attemptId \}\)/);
+  assert.match(enrollment, /request\("checkout",\s*\{\s*attemptId, ui: "embedded", \.\.\.\(visitorId \? \{ visitorId \} : \{\}\), \.\.\.gift,/);
+  assert.match(enrollment, /remember\(storageKey, \{ deadline: Date\.now\(\) \+ remaining, attemptId(?:,|\s*\})/);
   // Stripe's key for the form is opaque: the real ones carry % among letters and digits.
   const accepted = enrollment.match(/!(\/\^cs_.+?\$\/)\.test\(result\.clientSecret\)/)?.[1];
   assert.ok(accepted, "Missing the check of the key of the payment form");
@@ -44,7 +44,7 @@ test("opens the payment inside the page and retains the attempt used by the aula
   assert.match(enrollment, /form\.mount\(mount\)/);
   assert.doesNotMatch(enrollment, /location\.assign|location\.href\s*=|window\.open|checkout\.stripe\.com/);
   // Closing the form removes Stripe's form, and a slow answer never mounts on a closed form.
-  assert.match(enrollment, /function closeModal\(\) \{[\s\S]*?opening\+\+;[\s\S]*?checkout\.destroy\(\)[\s\S]*?mount\.replaceChildren\(\);/);
+  assert.match(enrollment, /function closeModal\([^)]*\) \{[\s\S]*?opening\+\+;[\s\S]*?checkout\.destroy\(\)[\s\S]*?mount\.replaceChildren\(\);/);
   assert.match(enrollment, /if \(turn !== opening\) \{\s*form\.destroy\(\);\s*return;\s*\}/);
 
   const modal = html.match(/<div class="pay-modal" data-pay-modal role="dialog" aria-modal="true" aria-labelledby="pay-modal-title" hidden>[\s\S]*?\r?\n    <\/div>\r?\n/)?.[0];
@@ -70,7 +70,7 @@ test("opens the payment inside the page and retains the attempt used by the aula
 
 test("reports each visit of the published page to the Tec Capital panel", async () => {
   const visits = await readFile(new URL("visitas.js", root), "utf8");
-  assert.match(html, /<script src="\.\/visitas\.js\?v=1"><\/script>\s*<script src="\.\/inscripcion\.js\?v=pago-3"><\/script>/);
+  assert.match(html, /<script src="\.\/visitas\.js\?v=1"><\/script>\s*<script src="\.\/oferta-salida\.js\?v=\d+"><\/script>\s*<script src="\.\/inscripcion\.js\?v=pago-\d+"><\/script>/);
   const open = (hostname, { search = "", referrer = "", stored = null, agent = "Mozilla/5.0 (Windows NT 10.0)" } = {}) => {
     const sent = [];
     const listeners = {};
@@ -290,7 +290,7 @@ test("measures the course with the Meta pixel only on the published page", async
 
   const enrollment = await readFile(new URL("inscripcion.js", root), "utf8");
   assert.match(enrollment, /window\.agPx\?\.checkoutIniciado\(\);\s*window\.agVisita\?\.pagoAbierto\(\);\s*showModal\(event\.currentTarget\);\s*await loadPayment\(\);/);
-  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pago-3"><\/script>/);
+  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pago-\d+"><\/script>/);
   // The purchase is confirmed in the aula, which reports it: the landing does not.
   assert.doesNotMatch(block[1], /Purchase/);
 });

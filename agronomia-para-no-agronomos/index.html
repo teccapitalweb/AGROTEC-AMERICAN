@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="./styles.css?v=pago-1" />
     <link rel="stylesheet" href="./proof-strip.css?v=oferta-2" />
     <link rel="stylesheet" href="./regalo.css?v=1" />
+    <link rel="stylesheet" href="./oferta-salida.css?v=1" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -438,7 +439,10 @@
     <div class="pay-modal" data-pay-modal role="dialog" aria-modal="true" aria-labelledby="pay-modal-title" hidden>
       <div class="pay-modal__card">
         <header class="pay-modal__bar">
-          <h2 id="pay-modal-title">Completa tu pago</h2>
+          <div>
+            <h2 id="pay-modal-title">Completa tu pago</h2>
+            <p class="pay-modal__amount" data-pay-amount hidden></p>
+          </div>
           <button class="pay-modal__close" type="button" data-pay-close aria-label="Cerrar el pago">×</button>
         </header>
         <div class="pay-modal__body">
@@ -451,6 +455,21 @@
         </div>
       </div>
     </div>
+
+    <dialog class="ag-exit-offer" data-ag-exit-offer aria-labelledby="ag-exit-title" aria-describedby="ag-exit-deadline">
+      <form method="dialog" class="ag-exit-offer__close">
+        <button type="submit" aria-label="Cerrar promoción">×</button>
+      </form>
+      <p class="ag-exit-offer__saving">Ahorras $70 MXN</p>
+      <h2 id="ag-exit-title">¡Solo por hoy!</h2>
+      <p class="ag-exit-offer__price">
+        <span>De <del data-ag-exit-before></del></span>
+        <span>A solo <strong data-ag-exit-price></strong> MXN</span>
+      </p>
+      <p id="ag-exit-deadline" data-ag-exit-deadline aria-live="polite"></p>
+      <button type="button" class="ag-exit-offer__accept" data-ag-exit-accept autofocus>Aprovechar promoción</button>
+      <form method="dialog"><button type="submit" class="ag-exit-offer__dismiss">Ahora no</button></form>
+    </dialog>
 
     <dialog class="modal certificate-modal" data-certificate-dialog aria-labelledby="certificate-dialog-title">
       <button class="modal__close" type="button" data-close-dialog aria-label="Cerrar">×</button>
@@ -469,7 +488,8 @@
 
     <script src="./site-config.js?v=pago-1"></script>
     <script src="./visitas.js?v=1"></script>
-    <script src="./inscripcion.js?v=pago-3"></script>
+    <script src="./oferta-salida.js?v=1"></script>
+    <script src="./inscripcion.js?v=pago-4"></script>
     <script src="./regalo.js?v=1"></script>
     <script src="./app.js?v=oferta-2" onerror="document.documentElement.classList.remove('has-js')"></script>
     <script type="module" src="./herramienta/demo-dialog.js?v=planeador-1"></script>

@@ -295,8 +295,8 @@ test("the landing wires the offer, the countdown and the payment together", () =
   assert.match(styles, /\[data-ag-regalo-promesa\]\[hidden\] \{ display: none !important; \}/);
 
   assert.match(html, /<link rel="stylesheet" href="\.\/regalo\.css\?v=1" \/>/);
-  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pago-3"><\/script>\s*<script src="\.\/regalo\.js\?v=1"><\/script>/);
+  assert.match(html, /<script src="\.\/inscripcion\.js\?v=pago-\d+"><\/script>\s*<script src="\.\/regalo\.js\?v=1"><\/script>/);
   // The payment asks the offer for its data before asking for the form.
-  assert.match(enrollment, /const gift = await giftData\(\);[\s\S]*?request\("checkout", \{ attemptId, ui: "embedded", \.\.\.\(visitorId \? \{ visitorId \} : \{\}\), \.\.\.gift \}\)/);
+  assert.match(enrollment, /const gift = await giftData\(\);[\s\S]*?request\("checkout",\s*\{\s*attemptId, ui: "embedded", \.\.\.\(visitorId \? \{ visitorId \} : \{\}\), \.\.\.gift,/);
   assert.match(enrollment, /async function giftData\(\) \{\s*try \{\s*const data = await window\.agRegalo\?\.datosCheckout\(\);/);
 });
