@@ -8,8 +8,8 @@
   <meta name="robots" content="noindex">
   <title>Planeador de cultivo · Agrotec América</title>
   <link rel="icon" href="../assets/logo-agrotec.webp">
-  <link rel="stylesheet" href="./planeador.css?v=planeador-1">
-  <script type="module" src="./demo.js?v=planeador-1"></script>
+  <link rel="stylesheet" href="./planeador.css?v=planeador-2">
+  <script type="module" src="./demo.js?v=planeador-2"></script>
 </head>
 <body class="demo-cultivo">
   <a class="salto" href="#planeador">Saltar al planeador</a>
@@ -26,21 +26,45 @@
   <main class="contenedor" id="planeador" tabindex="-1">
     <header class="portada">
       <div>
-        <p>Demo · Agronomía para no agrónomos</p>
+        <p>Agronomía para no agrónomos</p>
         <h1>Planeador de cultivo</h1>
-        <p>Calcula cuántas plantas caben en tu lote y estima cuánto invertir antes de sembrar.</p>
+        <p>Estima cuántas plantas caben en tu terreno y prepara el presupuesto de siembra.</p>
       </div>
     </header>
 
     <noscript><p>Activa JavaScript para usar el planeador.</p></noscript>
 
-    <div class="demo-cultivo__reloj" data-reloj-demo hidden><strong>Modo demo</strong><time data-tiempo-demo></time></div>
+    <div class="demo-cultivo__reloj" data-reloj-demo hidden>
+      <strong>Demo gratuita</strong><span class="demo-cultivo__tiempo"><time data-tiempo-demo></time> restantes</span>
+    </div>
+    <section class="demo-escenario" aria-labelledby="escenario-titulo" data-escenario hidden>
+      <div class="demo-escenario__inicio">
+        <h2 id="escenario-titulo" tabindex="-1">Cambia la distancia y compara</h2>
+        <p data-medidas-demo></p>
+      </div>
+      <dl class="demo-escenario__metricas" aria-live="polite" aria-atomic="true">
+        <div><dt>Plantas estimadas</dt><dd data-plantas-demo>—</dd></div>
+        <div><dt>Inversión estimada <small>MXN</small></dt><dd data-inversion-demo>—</dd></div>
+      </dl>
+      <div class="demo-escenario__controles">
+        <div class="demo-escenario__distancia" role="group" aria-label="Distancia entre surcos">
+          <button type="button" data-separacion="80" aria-pressed="false">80 cm</button>
+          <button type="button" data-separacion="90" aria-pressed="false">90 cm</button>
+        </div>
+        <button class="demo-boton demo-boton--secundario" type="button" data-editar-lote>Ajustar mi lote <span aria-hidden="true">↓</span></button>
+      </div>
+      <div class="demo-escenario__aula">
+        <p>En el aula también puedes proyectar la cosecha, calcular el costo por kilo y descargar tu plan.</p>
+        <a class="demo-boton" href="../#inscripcion" target="_top" data-ir-inscripcion>Ver curso e inscripción <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
     <section class="demo-cultivo__fin" data-fin-demo hidden>
       <h2 tabindex="-1">Terminó tu demo</h2>
-      <p>Con tu inscripción podrás usar el planeador en el aula, estimar la cosecha y descargar tu plan.</p>
+      <p>Puedes volver a probar el planeador. Inscríbete para proyectar la cosecha, guardar tus datos y descargar el plan desde el aula.</p>
       <div>
-        <a href="../#inscripcion" target="_top" data-ir-inscripcion>Ver inscripción</a>
-        <a href="../aula/#herramienta" target="_top">Ya compré</a>
+        <a class="demo-boton" href="../#inscripcion" target="_top" data-ir-inscripcion>Ver curso e inscripción</a>
+        <button class="demo-boton demo-boton--secundario" type="button" data-reiniciar-demo>Volver a probar</button>
+        <a class="demo-cultivo__alumno" href="../aula/#herramienta" target="_top">Ya compré</a>
       </div>
     </section>
 
@@ -56,7 +80,7 @@
     <div class="columnas">
       <form id="datos" novalidate>
         <section class="tarjeta" aria-labelledby="titulo-lote">
-          <h2 id="titulo-lote">Lote y siembra</h2>
+          <h2 id="titulo-lote" tabindex="-1">Lote y siembra</h2>
           <p id="ayuda-lote">Usa solo el área útil del lote. Los surcos corren a lo largo. Puedes usar punto o coma decimal.</p>
           <div class="campos">
             <label for="largo">Largo útil
@@ -140,7 +164,7 @@
             <div class="balance__saldo" data-version-completa><dt>Saldo estimado</dt><dd><output for="semilla preparacion insumos mano rendimiento precio" data-resultado="saldo">—</output></dd></div>
           </dl>
           <p data-version-completa>La proyección supone que vendes toda la cosecha al precio indicado y considera solo los costos que ingresaste.</p>
-          <p data-solo-demo>El cálculo de cosecha, el costo por kilo y la descarga del plan están disponibles en el aula.</p>
+          <p data-solo-demo><a class="demo-cultivo__continuar" href="../#inscripcion" target="_top" data-ir-inscripcion>Continuar al curso <span aria-hidden="true">→</span></a></p>
         </article>
       </section>
     </div>
