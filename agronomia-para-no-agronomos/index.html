@@ -30,7 +30,7 @@
     <link rel="stylesheet" href="./styles.css?v=pago-1" />
     <link rel="stylesheet" href="./proof-strip.css?v=oferta-2" />
     <link rel="stylesheet" href="./regalo.css?v=1" />
-    <link rel="stylesheet" href="./oferta-salida.css?v=1" />
+    <link rel="stylesheet" href="./oferta-salida.css?v=2" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -456,19 +456,32 @@
       </div>
     </div>
 
-    <dialog class="ag-exit-offer" data-ag-exit-offer aria-labelledby="ag-exit-title" aria-describedby="ag-exit-deadline">
-      <form method="dialog" class="ag-exit-offer__close">
-        <button type="submit" aria-label="Cerrar promoción">×</button>
-      </form>
-      <p class="ag-exit-offer__saving">Ahorras $70 MXN</p>
-      <h2 id="ag-exit-title">¡Solo por hoy!</h2>
-      <p class="ag-exit-offer__price">
-        <span>De <del data-ag-exit-before></del></span>
-        <span>A solo <strong data-ag-exit-price></strong> MXN</span>
-      </p>
-      <p id="ag-exit-deadline" data-ag-exit-deadline aria-live="polite"></p>
-      <button type="button" class="ag-exit-offer__accept" data-ag-exit-accept autofocus>Aprovechar promoción</button>
-      <form method="dialog"><button type="submit" class="ag-exit-offer__dismiss">Ahora no</button></form>
+    <dialog class="ag-exit-offer" data-ag-exit-offer aria-labelledby="ag-exit-title ag-exit-course" aria-describedby="ag-exit-prices ag-exit-deadline">
+      <div class="ag-exit-offer__layout">
+        <div class="ag-exit-offer__cover">
+          <div>
+            <span class="ag-exit-offer__brand">AgroTec América</span>
+            <p id="ag-exit-course" class="ag-exit-offer__course">Agronomía para No Agrónomos</p>
+          </div>
+        </div>
+        <div class="ag-exit-offer__content">
+          <form method="dialog" class="ag-exit-offer__close">
+            <button type="submit" aria-label="Cerrar promoción"><span aria-hidden="true">×</span></button>
+          </form>
+          <p class="ag-exit-offer__saving">Ahorras $70 MXN</p>
+          <h2 id="ag-exit-title" tabindex="-1" autofocus>¡Solo por hoy!</h2>
+          <p class="ag-exit-offer__price" id="ag-exit-prices">
+            <span class="ag-exit-offer__before">De <del data-ag-exit-before></del></span>
+            <span class="ag-exit-offer__now">
+              A solo
+              <span class="ag-exit-offer__amount"><strong data-ag-exit-price></strong><span>MXN</span></span>
+            </span>
+          </p>
+          <p id="ag-exit-deadline" data-ag-exit-deadline aria-live="polite"></p>
+          <button type="button" class="ag-exit-offer__accept" data-ag-exit-accept>Aprovechar promoción <span aria-hidden="true">→</span></button>
+          <form method="dialog"><button type="submit" class="ag-exit-offer__dismiss">Ahora no</button></form>
+        </div>
+      </div>
     </dialog>
 
     <dialog class="modal certificate-modal" data-certificate-dialog aria-labelledby="certificate-dialog-title">
