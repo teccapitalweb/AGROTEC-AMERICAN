@@ -139,5 +139,5 @@ test("the aula loads the pixel only from the confirmed return from Stripe", asyn
   assert.match(main, /from '\.\/pago\.js\?v=4';/);
   assert.match(account, /from '\.\/pago\.js\?v=4';/);
   assert.match(main, /from '\.\/cuenta\.js\?v=contenido-4';/);
-  assert.match(page, /<script type="module" src="\.\/aula\.js\?v=campus-4"><\/script>/);
+  assert.match(page, /<script type="module" src="\.\/aula\.js\?v=campus-5"><\/script>/);
 });

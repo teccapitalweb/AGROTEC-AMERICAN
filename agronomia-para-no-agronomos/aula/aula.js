@@ -266,7 +266,7 @@ async function abrirPlaneador() {
   const limite = setTimeout(() => control.abort(), 12000);
   mostrarAccesoPlaneador('Cargando el planeador…');
   try {
-    const { cargarPlaneador } = await import('../herramienta/planeador.js?v=planeador-1');
+    const { cargarPlaneador } = await import('../herramienta/planeador.js?v=planeador-2');
     await cargarPlaneador(destinoPlaneador, accesoConfirmado.uid, control.signal);
     if (cargaPlaneador !== control) return;
     accesoPlaneador.hidden = true;
